@@ -1,11 +1,16 @@
 import { Hero } from "@/components/sections/hero";
-import { About, Feature, Showreel } from "@/components/sections/editorial";
-import { Collections, type Category } from "@/components/sections/collections";
+import { SlideStage, type Slide } from "@/components/sections/slide-stage";
+import { ProductRail } from "@/components/sections/product-rail";
+import { SignatureCollections } from "@/components/sections/signature-collections";
+import { CollectionStories } from "@/components/sections/collection-stories";
+import { CategorySplit } from "@/components/sections/category-split";
 import { Testimonials } from "@/components/sections/testimonials";
 import { EnquiryCta } from "@/components/sections/enquiry-cta";
-import { ScrollStatement } from "@/components/motion/scroll-statement";
-import type { StageCard } from "@/components/ui/collections-stage";
+import { SubscribePopup } from "@/components/sections/subscribe-popup";
+import type { StageCard } from "@/components/ui/stage-card";
 import { getCollectionOrAll, getCollectionsIndex, getMenu } from "@/lib/shopify";
+
+type Category = { title: string; blurb: string; href: string; image?: string };
 
 // Rebuild the home page at most once an hour; product data rarely
 // changes faster than that and this keeps it served from cache.
@@ -66,16 +71,12 @@ export default async function HomePage() {
     getMenu(),
   ]);
 
-  const pool = [...bridal.products, ...luxe.products, ...ready.products];
-  const plate = (i: number) => pool[i]?.featuredImage?.url;
-
   const hero: Category = {
     title: "Bridal",
     blurb:
       "Handcrafted lehengas and ensembles for the day everything changes — zardozi, dabka and thread work laid entirely by hand.",
     href: "/collections/lehengas",
     image: firstImage(bridal.products),
-    products: bridal.products.slice(0, 8),
   };
 
   const luxuryPret: Category = {
@@ -84,7 +85,6 @@ export default async function HomePage() {
       "Ready-to-wear with couture hands — refined silhouettes finished to the same standard as the made-to-order floor.",
     href: "/collections/luxury-pret",
     image: firstImage(luxe.products),
-    products: luxe.products.slice(0, 8),
   };
 
   const chikankari: Category = {
@@ -93,16 +93,6 @@ export default async function HomePage() {
       "The needlework Lucknow is named for — shadow work and jaali laid by hand on mull, organza and silk, the atelier's own craft.",
     href: "/collections/chikankari",
     image: firstImage(chikan.products),
-    products: chikan.products.slice(0, 8),
-  };
-
-  const readyToShip: Category = {
-    title: "Ready to Ship",
-    blurb:
-      "Finished pieces from the atelier, sized and waiting — the only floor a visitor can buy from today.",
-    href: "/collections/ready-to-ship",
-    image: firstImage(ready.products),
-    products: ready.products.slice(0, 8),
   };
 
   // Cover art, looked up by handle against the live store.
@@ -147,64 +137,59 @@ export default async function HomePage() {
   const shopCards = menuRail("shop");
   const galleryCards = collectionsCards.length ? collectionsCards : fallbackCards;
 
+  // Portrait for the early-access card — a bridal look, falling back to
+  // Luxury Pret if the first bridal image is missing.
+  const subscribeImage = hero.image ?? luxuryPret.image;
+
+  // Second full-bleed banner, further down the page — the reference's
+  // pattern of a second single-slide stage between the first product
+  // rail and the storytelling sections.
+  const chikankariBanner: Slide[] = [
+    {
+      title: chikankari.title,
+      blurb: chikankari.blurb,
+      href: chikankari.href,
+      video: "/Chikenkari video.mp4",
+      poster: "/hero-poster.jpg",
+    },
+  ];
+
   return (
     <>
-      <Hero />
+      <Hero title={hero.title} blurb={hero.blurb} href={hero.href} />
 
-      <section id="statement" className="bg-paper pb-(--space-section-sm) pt-(--space-section)">
-        <ScrollStatement
-          className="max-w-[34ch]"
-          text="Made by hand, for the one day it has to be perfect."
-        />
-      </section>
+      <SubscribePopup image={subscribeImage} />
 
       {/* Ready to Ship is promoted out of the stack at the foot of the
           page: it is the only thing on the site a visitor can buy today,
           so it should not be the last carousel they reach. */}
-      <Feature
+      <ProductRail
         title="Ready to Ship"
-        blurb="Finished pieces from the atelier, sized and waiting."
         href="/collections/ready-to-ship"
-        cta="Shop ready to ship"
         products={ready.products.slice(0, 10)}
       />
 
-      <Showreel />
-      <About />
+      {chikankariBanner.length ? (
+        <SlideStage slides={chikankariBanner} showDots={false} />
+      ) : null}
 
-      {/* The doorway into the catalogue: the film wall folds into a strip
-          as the collections travel past it, then the detailed product
-          strips beneath. */}
-      <Collections
-        panel={{ hideCta: true }}
-        cards={galleryCards}
-        work={[hero, luxuryPret, chikankari, readyToShip]}
+      <SignatureCollections cards={shopCards} shopAllHref="/collections/women" />
+
+      <CollectionStories cards={galleryCards} />
+
+      {/* The reference's Womenswear/Menswear split — the house has no
+          menswear line, so the two panels carry its two top-level lines
+          instead, with imagery distinct from the hero above. */}
+      <CategorySplit
+        panels={[
+          { title: "Bridal", href: hero.href, image: bridal.products[1]?.featuredImage?.url },
+          { title: "Luxury Pret", href: luxuryPret.href, image: luxe.products[1]?.featuredImage?.url },
+        ]}
       />
 
       <Testimonials />
 
-      {/* The same film-wall stage, turned on the Shop menu: its own
-          heading and a rail of the garment categories beneath it — the
-          exact set the navbar's Shop dropdown lists. Stage only, so this
-          is category browsing, not a second copy of the product strips
-          above. */}
-      {shopCards.length ? (
-        <Collections
-          panel={{
-            eyebrow: "Shop by Category",
-            title: "Shop",
-            blurb:
-              "Every silhouette the house cuts — lehengas, anarkalis, sarees, co-ords and dresses, finished to the standard of the made-to-order floor.",
-            href: "/collections/women",
-            cta: "Shop all",
-            image: luxuryPret.image,
-          }}
-          cards={shopCards}
-          work={[]}
-        />
-      ) : null}
-
-      <EnquiryCta image={plate(6)} />
+      <EnquiryCta />
     </>
   );
 }
