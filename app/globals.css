@@ -151,6 +151,31 @@
   --space-section: clamp(2.75rem, 5.5vw, 5.5rem);
   --space-section-sm: clamp(1.5rem, 3.25vw, 3rem);
   --space-page: clamp(90px, 16vh, 200px);
+
+  /* ---- 9. BREAKPOINTS ----
+     Four, and only four, from mobile up to desktop. Declared here — with
+     Tailwind's own default values — so the responsive tiers are an
+     explicit design decision like every other token above, not an
+     inherited default nobody chose. Everything reads mobile-first: the
+     unprefixed styles are the phone layout, and each prefix layers the
+     next tier on top. The site is built and reviewed at these four widths.
+
+       (base)          < 40rem / 640px   phone
+       sm   40rem  / 640px    large phone, small tablet (portrait)
+       md   48rem  / 768px    tablet
+       lg   64rem  / 1024px   laptop, tablet (landscape)
+       xl   80rem  / 1280px   desktop — the full nav bar appears here
+
+     `2xl` is switched off (`initial`): the layout is capped at
+     --container-max (1400px) and stops growing above it, so a fifth
+     breakpoint past 1536px would only ever repeat `xl`. Keeping it out
+     means a stray `2xl:` utility fails loudly in review instead of
+     silently doing nothing. */
+  --breakpoint-sm: 40rem;
+  --breakpoint-md: 48rem;
+  --breakpoint-lg: 64rem;
+  --breakpoint-xl: 80rem;
+  --breakpoint-2xl: initial;
 }
 
 

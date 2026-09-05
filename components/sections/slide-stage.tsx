@@ -175,13 +175,15 @@ function StageLayer({ slide, active }: { slide: Slide; active: boolean }) {
         className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/75 via-black/10 to-transparent"
       />
 
-      <div className="relative z-10 flex h-full w-full flex-col justify-end px-[clamp(1.5rem,5vw,4rem)] pb-[clamp(3.5rem,10vh,6rem)]">
-        <h2 className="statement statement-tight max-w-[22ch] text-paper">
+      <div className="relative z-10 flex h-full w-full flex-col justify-end px-[clamp(1.5rem,5vw,4rem)] pb-[clamp(2.5rem,8vh,4.5rem)]">
+        <h2 className="max-w-[22ch] font-serif text-[clamp(1.5rem,2.6vw,2.25rem)] font-light leading-[1.05] tracking-[-0.01em] text-paper">
           {slide.title}
         </h2>
-        <p className="lead mt-3 max-w-[42ch] text-paper/85">{slide.blurb}</p>
+        <p className="mt-3 max-w-[38ch] font-body text-[0.9rem] font-light leading-relaxed text-paper/85">
+          {slide.blurb}
+        </p>
 
-        <div className="mt-[clamp(1.25rem,3vh,2rem)]">
+        <div className="mt-6">
           <Link
             href={slide.href}
             className="label inline-flex items-center bg-paper px-8 py-[0.9rem] text-ink transition-opacity hover:opacity-80"

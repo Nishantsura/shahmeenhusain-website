@@ -146,8 +146,16 @@ export function Header({ menu }: { menu?: MenuItem[] | null }) {
               ))}
             </div>
 
-            <RegionMenu />
-            <ThemeToggle />
+            {/* Region and theme crowd the centred wordmark on a phone, where
+                the bar has room for the cart and the menu trigger and little
+                else. Below sm they drop off the bar and reappear inside the
+                mobile menu; sm and up has the width to carry them here. */}
+            <div className="hidden sm:block">
+              <RegionMenu />
+            </div>
+            <div className="hidden sm:block">
+              <ThemeToggle />
+            </div>
 
             <button
               type="button"

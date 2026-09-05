@@ -10,6 +10,7 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet";
+import { ThemeToggle } from "@/components/layout/theme-toggle";
 import type { MenuItem } from "@/lib/shopify/types";
 import { cn } from "@/lib/utils";
 
@@ -98,6 +99,13 @@ export function MobileMenu({ items }: { items: MenuItem[] }) {
             ),
           )}
         </nav>
+
+        {/* Light-mode control lives up on the bar from sm; on a phone the
+            bar drops it to keep the wordmark clear, so it belongs here. */}
+        <div className="mt-auto flex items-center justify-between gap-4 border-t border-rule px-6 py-5">
+          <span className="label text-ink-soft">Light mode</span>
+          <ThemeToggle />
+        </div>
       </SheetContent>
     </Sheet>
   );

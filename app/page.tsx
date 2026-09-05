@@ -2,7 +2,6 @@ import { Hero } from "@/components/sections/hero";
 import { SlideStage, type Slide } from "@/components/sections/slide-stage";
 import { ProductRail } from "@/components/sections/product-rail";
 import { SignatureCollections } from "@/components/sections/signature-collections";
-import { CollectionStories } from "@/components/sections/collection-stories";
 import { CategorySplit } from "@/components/sections/category-split";
 import { Testimonials } from "@/components/sections/testimonials";
 import { EnquiryCta } from "@/components/sections/enquiry-cta";
@@ -19,51 +18,20 @@ export const revalidate = 3600;
 const firstImage = (products: { featuredImage?: { url: string } | null }[]) =>
   products.find((p) => p.featuredImage?.url)?.featuredImage?.url;
 
-/* ------------------------------------------------------------------
-   The gallery rail is an edit, not a dump of the admin.
-
-   The store carries merchandising buckets — Sale, New, New Arrivals,
-   women — that are ways of sorting stock rather than things to browse,
-   plus Lehengas, which the Bridal strip below already covers. None of
-   them belong in a rail that reads as the house's collections.
-   ------------------------------------------------------------------ */
-const RAIL_EXCLUDE = new Set([
-  "sale",
-  "new",
-  "new arrivals",
-  "women",
-  "lehengas",
-]);
-
-/** How many collections the rail shows, at most. */
-const RAIL_SIZE = 7;
-
-/** Named first, in this order; anything else keeps the store's order. */
-const RAIL_ORDER = [
-  "luxury pret",
-  "chikankari edit",
-  "sarees",
-  "anarkalis",
-  "shararas",
-  "co-ords",
-  "dresses",
-];
-
-const rank = (title: string) => {
-  const i = RAIL_ORDER.indexOf(title.trim().toLowerCase());
-  return i === -1 ? RAIL_ORDER.length : i;
-};
-
 export default async function HomePage() {
   // The three collections in the arcade, plus Ready to Ship, fetched in
   // parallel on the server. All four handles resolve against the live
   // store — nothing here is a marketing word standing in for a
   // collection that does not exist.
-  const [bridal, luxe, chikan, ready, allCollections, menu] = await Promise.all([
+  const [bridal, luxe, chikan, ready, women, allCollections, menu] = await Promise.all([
     getCollectionOrAll("lehengas", { first: 24 }),
     getCollectionOrAll("luxury-pret", { first: 24 }),
     getCollectionOrAll("chikankari", { first: 24 }),
     getCollectionOrAll("ready-to-ship", { first: 12 }),
+    // The store's umbrella women's collection — every ethnic silhouette
+    // (lehenga, sharara, anarkali, saree) in one feed, for the "Ethnic
+    // Wear" split panel below.
+    getCollectionOrAll("women", { first: 24 }),
     // Every real collection in the store, for cover art.
     getCollectionsIndex({ first: 40 }),
     // The store's own navigation — the same menu the header renders, so
@@ -115,26 +83,9 @@ export default async function HomePage() {
       .filter((c): c is StageCard => Boolean(c));
   };
 
-  /**
-   * Fallback rail, used only if Shopify's menu fails to load: every real
-   * collection in the store, house order first. Keeps the section alive
-   * even when the navbar itself has fallen back.
-   */
-  const fallbackCards = allCollections
-    .filter((c) => c.cover?.url && !RAIL_EXCLUDE.has(c.title.trim().toLowerCase()))
-    .sort((a, b) => rank(a.title) - rank(b.title))
-    .slice(0, RAIL_SIZE)
-    .map((c) => ({
-      title: c.title,
-      href: `/collections/${c.handle}`,
-      image: c.cover!.url,
-    }));
-
-  // The gallery rail mirrors the navbar's "Collections" dropdown; the
-  // shop rail mirrors "Shop". Both come straight from the store's menu.
-  const collectionsCards = menuRail("collections");
+  // The shop rail mirrors the navbar's "Shop" dropdown, straight from
+  // the store's menu.
   const shopCards = menuRail("shop");
-  const galleryCards = collectionsCards.length ? collectionsCards : fallbackCards;
 
   // Portrait for the early-access card — a bridal look, falling back to
   // Luxury Pret if the first bridal image is missing.
@@ -174,15 +125,31 @@ export default async function HomePage() {
 
       <SignatureCollections cards={shopCards} shopAllHref="/collections/women" />
 
-      <CollectionStories cards={galleryCards} />
-
       {/* The reference's Womenswear/Menswear split — the house has no
-          menswear line, so the two panels carry its two top-level lines
-          instead, with imagery distinct from the hero above. */}
+          menswear line, so the two panels carry Lehengas and Ethnic
+          Wear instead: the two registers the "Bridal"/"Luxury Pret"
+          framing above doesn't say outright. Each image is pinned to a
+          specific product rather than a collection's first listing, so
+          a catalog reorder can't swap in an off-register photo (Luxury
+          Pret's own feed, for instance, leads with a western-silhouette
+          gown shot) — with a fallback to that first listing if the
+          named product is ever retired. */}
       <CategorySplit
         panels={[
-          { title: "Bridal", href: hero.href, image: bridal.products[1]?.featuredImage?.url },
-          { title: "Luxury Pret", href: luxuryPret.href, image: luxe.products[1]?.featuredImage?.url },
+          {
+            title: "Lehengas",
+            href: "/collections/lehengas",
+            image:
+              bridal.products.find((p) => p.title === "Scarlet Lehenga Set")?.featuredImage?.url ??
+              bridal.products[1]?.featuredImage?.url,
+          },
+          {
+            title: "Ethnic Wear",
+            href: "/collections/women",
+            image:
+              women.products.find((p) => p.title === "Ivory Mint Sharara Set")?.featuredImage
+                ?.url ?? women.products[1]?.featuredImage?.url,
+          },
         ]}
       />
 

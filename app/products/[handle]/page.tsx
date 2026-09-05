@@ -3,11 +3,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { ProductBuy } from "@/components/commerce/product-buy";
-import {
-  ProductGallery,
-  ProductGalleryProvider,
-  ProductThumbnails,
-} from "@/components/commerce/product-gallery";
+import { AskQuestionForm, ShareRow } from "@/components/commerce/product-extras";
+import { ProductGallery } from "@/components/commerce/product-gallery";
 import { Carousel } from "@/components/sections/carousel";
 import { ProductCard } from "@/components/sections/product-card";
 import {
@@ -66,182 +63,122 @@ export default async function ProductPage({
     product.description,
   );
 
+  const collectionHandle = resolveHandle(product.productType);
+
   const related = (await getProducts({ first: 8 }))
     .filter((p) => p.handle !== product.handle)
     .slice(0, 6);
 
   return (
     <>
-      {/* Two full-bleed halves. The image column runs the length of the
-          catalogue shoot and scrolls; the buy panel pins beside it. On
-          mobile the wrapper goes `contents`, so the title rides above the
-          images and the form sits below them — the panel is one component
-          on desktop and three stacked blocks on a phone. */}
-      <ProductGalleryProvider images={images}>
-        <section className="flex flex-col md:grid md:grid-cols-2 md:items-start">
-          <div className="order-2 md:order-none md:col-start-1 md:row-start-1">
-            <ProductGallery title={product.title} />
-          </div>
+      {/* Reference layout: a vertical thumbnail rail and one large image on
+          the left, and on the right the whole information column — title,
+          price, size, the two CTAs, then the accordions and share row. The
+          gallery sticks while that column scrolls. On a phone the two
+          columns simply stack, gallery first. */}
+      <section className="container-edge grid gap-8 py-10 md:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)] md:gap-12 md:py-14 lg:gap-16">
+        <div className="md:sticky md:top-24 md:self-start">
+          <ProductGallery images={images} title={product.title} />
+        </div>
 
-          <div className="contents md:sticky md:top-0 md:col-start-2 md:row-start-1 md:flex md:min-h-screen md:flex-col md:justify-center md:px-10 md:pb-16 lg:px-16">
-            <div className="order-1 px-5 pb-8 pt-8 md:p-0">
-              <div className="flex items-baseline justify-between gap-4">
-                <nav className="eyebrow flex gap-2">
-                  <Link href="/collections" className="transition-colors hover:text-ink">
-                    Collections
-                  </Link>
-                  {product.productType ? (
-                    <>
-                      <span aria-hidden>—</span>
-                      {/* An unresolved handle falls through to the whole
-                          catalogue rather than a dead end — see
-                          lib/collection-aliases. */}
-                      <Link
-                        href={`/collections/${resolveHandle(product.productType)}`}
-                        className="transition-colors hover:text-ink"
-                      >
-                        {product.productType}
-                      </Link>
-                    </>
-                  ) : null}
-                </nav>
-                {/* Caps at this tracking do not fit beside the breadcrumb on
-                    a phone, and it is the least load-bearing thing in the
-                    row — the atelier note under the size chips says it. */}
-                <span className="eyebrow hidden whitespace-nowrap sm:block">
-                  Made in Lucknow
-                </span>
-              </div>
-
-              <h1 className="statement mt-7 text-[clamp(1.85rem,3.2vw,3rem)]">
-                {product.title}
-              </h1>
-
-              {lead ? (
-                <p className="copy mt-5 max-w-prose text-fine">{lead}</p>
-              ) : null}
-
-              <ProductThumbnails className="order-2 mt-7" />
-            </div>
-
-            <div className="order-3 px-5 pb-12 md:p-0">
-              <ProductBuy product={product} />
-            </div>
-          </div>
-        </section>
-      </ProductGalleryProvider>
-
-      <section className="border-t border-rule">
-        <div className="container-edge grid gap-8 py-14 md:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)] md:gap-14 md:py-20">
-          <h2 className="statement statement-tight md:sticky md:top-28 md:self-start">
-            The Piece
-            <span aria-hidden className="mt-4 block h-px w-12 bg-ink/30" />
-          </h2>
-
-          <Accordion type="single" collapsible defaultValue="p-1">
-            {(
-              [
-                specs.length
-                  ? {
-                      value: "p-1",
-                      label: "Details",
-                      content: (
-                        <dl className="border-t border-rule">
-                          {specs.map((spec) => (
-                            <div
-                              key={spec.label}
-                              /* The accordion item draws its own closing
-                                 rule, so the last spec must not draw a
-                                 second one 24px above it. */
-                              className="grid gap-1 border-b border-rule py-3 last:border-b-0 sm:grid-cols-[9rem_1fr] sm:gap-4"
-                            >
-                              <dt className="label text-ink">{spec.label}</dt>
-                              <dd className="text-fine text-ink-soft">{spec.value}</dd>
-                            </div>
-                          ))}
-                        </dl>
-                      ),
-                    }
-                  : lead
-                    ? {
-                        value: "p-1",
-                        label: "Description",
-                        content: <p className="copy text-fine">{lead}</p>,
-                      }
-                    : null,
-                {
-                  value: "p-2",
-                  label: "Size & Fit",
-                  content: (
-                    <>
-                      <p className="copy text-fine">
-                        Cut on the house block, with ease allowed over the
-                        body measurements in the size guide. Nothing is
-                        stocked — every piece is made once you order it, so
-                        if none of the standard sizes is right, send us your
-                        own measurements from the size guide and we cut to
-                        them at no extra cost.
-                      </p>
-                      <p className="copy text-fine">
-                        Model is 5&apos;7&quot; and wears a size S.
-                      </p>
-                    </>
-                  ),
-                },
-                {
-                  value: "p-3",
-                  label: "Fabric & Care",
-                  content: (
-                    <>
-                      <p className="copy text-fine">
-                        Hand embroidery on natural fibre. Dry clean only, by a
-                        specialist familiar with zardosi and chikankari —
-                        machine washing lifts the thread and flattens the
-                        sequin work.
-                      </p>
-                      <p className="copy text-fine">
-                        Store folded in the muslin bag it arrives in, away
-                        from direct light. Press on the reverse, on low heat,
-                        never directly over embroidery.
-                      </p>
-                    </>
-                  ),
-                },
-                {
-                  value: "p-4",
-                  label: "Shipping & Returns",
-                  content: (
-                    <>
-                      <p className="copy text-fine">
-                        Dispatched from Lucknow in three to four weeks;
-                        made-to-measure pieces add about a week. Shipping
-                        across India is complimentary, and we ship worldwide
-                        at cost.
-                      </p>
-                      <p className="copy text-fine">
-                        Standard sizes may be exchanged within seven days of
-                        delivery, unworn and with tags intact. Made-to-measure
-                        pieces are cut to one person and cannot be exchanged,
-                        which is why we call before cutting if a measurement
-                        reads unusual.
-                      </p>
-                    </>
-                  ),
-                },
-              ] as const
-            )
-              .filter((panel): panel is NonNullable<typeof panel> => panel !== null)
-              .map((panel, i) => (
-                <Panel
-                  key={panel.value}
-                  value={panel.value}
-                  index={i + 1}
-                  label={panel.label}
+        <div>
+          <nav className="eyebrow flex gap-2">
+            <Link href="/collections" className="transition-colors hover:text-ink">
+              Collections
+            </Link>
+            {product.productType ? (
+              <>
+                <span aria-hidden>—</span>
+                {/* An unresolved handle falls through to the whole catalogue
+                    rather than a dead end — see lib/collection-aliases. */}
+                <Link
+                  href={`/collections/${collectionHandle}`}
+                  className="transition-colors hover:text-ink"
                 >
-                  {panel.content}
-                </Panel>
-              ))}
+                  {product.productType}
+                </Link>
+              </>
+            ) : null}
+          </nav>
+
+          <h1 className="statement mt-4 text-[clamp(1.85rem,3.2vw,2.8rem)]">
+            {product.title}
+          </h1>
+
+          <div className="mt-6">
+            <ProductBuy product={product} />
+          </div>
+
+          <Accordion
+            type="single"
+            collapsible
+            defaultValue="p-1"
+            className="mt-10 border-t border-rule"
+          >
+            <Panel value="p-1" label="Description">
+              {lead ? <p className="copy text-fine">{lead}</p> : null}
+              {specs.length ? (
+                <dl className="mt-4 border-t border-rule">
+                  {specs.map((spec) => (
+                    <div
+                      key={spec.label}
+                      className="grid gap-1 border-b border-rule py-3 last:border-b-0 sm:grid-cols-[9rem_1fr] sm:gap-4"
+                    >
+                      <dt className="label text-ink">{spec.label}</dt>
+                      <dd className="text-fine text-ink-soft">{spec.value}</dd>
+                    </div>
+                  ))}
+                </dl>
+              ) : null}
+              <p className="copy mt-4 text-fine">
+                Cut on the house block, with ease allowed over the body
+                measurements in the size chart. Nothing is stocked — every
+                piece is made once you order it, so if none of the standard
+                sizes is right, send us your own measurements and we cut to
+                them at no extra cost. Model is 5&apos;7&quot; and wears a
+                size S.
+              </p>
+            </Panel>
+
+            <Panel value="p-2" label="Shipping Information">
+              <p className="copy text-fine">
+                Dispatched from Lucknow in three to four weeks;
+                made-to-measure pieces add about a week. Shipping across India
+                is complimentary, and we ship worldwide at cost.
+              </p>
+              <p className="copy text-fine">
+                Standard sizes may be exchanged within seven days of delivery,
+                unworn and with tags intact. Made-to-measure pieces are cut to
+                one person and cannot be exchanged, which is why we call before
+                cutting if a measurement reads unusual.
+              </p>
+            </Panel>
+
+            <Panel value="p-3" label="Ask a Question">
+              <AskQuestionForm productTitle={product.title} />
+            </Panel>
+
+            <Panel value="p-4" label="Manufacturer's Information">
+              <dl className="border-t border-rule">
+                {[
+                  ["Marketed by", "Shahmeen Husain, Lucknow, Uttar Pradesh, India"],
+                  ["Manufactured by", "Shahmeen Husain Atelier, Lucknow, India"],
+                  ["Country of origin", "India"],
+                  ["Care", "Dry clean only, by a specialist familiar with zardosi and chikankari."],
+                ].map(([label, value]) => (
+                  <div
+                    key={label}
+                    className="grid gap-1 border-b border-rule py-3 last:border-b-0 sm:grid-cols-[9rem_1fr] sm:gap-4"
+                  >
+                    <dt className="label text-ink">{label}</dt>
+                    <dd className="text-fine text-ink-soft">{value}</dd>
+                  </div>
+                ))}
+              </dl>
+            </Panel>
           </Accordion>
+
+          <ShareRow title={product.title} />
         </div>
       </section>
 
@@ -263,35 +200,41 @@ export default async function ProductPage({
           </Carousel>
         </section>
       ) : null}
+
+      {product.productType ? (
+        <section className="border-t border-rule">
+          <div className="container-edge flex justify-center py-12">
+            <Link
+              href={`/collections/${collectionHandle}`}
+              className="eyebrow inline-flex items-center gap-2 transition-colors hover:text-ink"
+            >
+              <span aria-hidden>←</span> Back to {product.productType}
+            </Link>
+          </div>
+        </section>
+      ) : null}
     </>
   );
 }
 
-/* The accordion items all take the same shape; naming it keeps the
-   editorial section readable as a list of sections rather than as four
-   copies of the same three wrappers. The two-digit index is quiet
-   metadata, not a call to action, so it takes the muted ink tone rather
-   than an accent colour. */
+/* The accordion items all take the same wrapper; naming it keeps the panel
+   readable as a list of sections. Uppercase label, chevron from the ui
+   component — matching the reference's plain accordion titles. */
 function Panel({
   value,
-  index,
   label,
   children,
 }: {
   value: string;
-  index: number;
   label: string;
   children: React.ReactNode;
 }) {
   return (
     <AccordionItem value={value} className="border-b border-rule">
       <AccordionTrigger className="py-4 text-ink hover:no-underline">
-        <span className="flex items-baseline gap-3">
-          <span className="label text-ink-mute">{String(index).padStart(2, "0")}</span>
-          <span className="label text-ink">{label}</span>
-        </span>
+        <span className="label text-ink">{label}</span>
       </AccordionTrigger>
-      <AccordionContent className="pb-5 sm:pl-9 [&>p:not(:last-child)]:mb-3">
+      <AccordionContent className="pb-5 [&>p:not(:last-child)]:mb-3">
         {children}
       </AccordionContent>
     </AccordionItem>

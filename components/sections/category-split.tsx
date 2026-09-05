@@ -31,14 +31,16 @@ export function CategorySplit({ panels }: { panels: SplitPanel[] }) {
             alt=""
             fill
             sizes="(max-width: 767px) 100vw, 50vw"
-            className="object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+            className="object-cover object-[50%_20%] transition-transform duration-700 ease-out group-hover:scale-105"
           />
           <span
             aria-hidden
             className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/60 via-black/5 to-transparent"
           />
           <div className="relative z-10 flex flex-col items-center gap-4 pb-[clamp(2rem,6vh,3.5rem)] text-center">
-            <h2 className="statement text-paper">{panel.title}</h2>
+            <h2 className="font-serif text-[clamp(1.5rem,2.6vw,2.25rem)] font-light leading-[1.05] tracking-[-0.01em] text-paper">
+              {panel.title}
+            </h2>
             <span className="label inline-flex items-center bg-paper px-8 py-[0.9rem] text-ink transition-opacity group-hover:opacity-80">
               Shop Here
             </span>

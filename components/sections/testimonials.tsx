@@ -3,8 +3,14 @@ import Image from "next/image";
 import { Carousel } from "@/components/sections/carousel";
 
 /* ============================================================
-   Testimonials — client voices, alternating with atelier plates
+   Testimonials — client voices, in a horizontal rail, alternating
+   with atelier plates.
    ------------------------------------------------------------
+   Type stays inside the design system: quotes run in `.copy`, names
+   in `.label`, occasions in `.eyebrow` — no oversized display serif.
+   Cards are small; the plates are 2:3 (matching the source photos)
+   so `object-cover` fits each image edge to edge with no crop.
+
    The quotes below are placeholders — no client has supplied real
    testimonial copy yet. Swap in verified quotes (and, ideally, real
    client names) before this section goes live; see "Not wired up"
@@ -17,36 +23,37 @@ type Testimonial = {
   attribute: string;
 };
 
+const PLACEHOLDER =
+  "Placeholder copy — replace with a verified client quote before this section goes live.";
+
 const TESTIMONIALS: Testimonial[] = [
-  {
-    quote:
-      "Placeholder copy — replace with a verified client quote before this section goes live.",
-    name: "Client name",
-    attribute: "Bridal Lehenga",
-  },
-  {
-    quote:
-      "Placeholder copy — replace with a verified client quote before this section goes live.",
-    name: "Client name",
-    attribute: "Chikankari Anarkali",
-  },
-  {
-    quote:
-      "Placeholder copy — replace with a verified client quote before this section goes live.",
-    name: "Client name",
-    attribute: "Luxury Pret",
-  },
+  { quote: PLACEHOLDER, name: "Client name", attribute: "Bridal Lehenga" },
+  { quote: PLACEHOLDER, name: "Client name", attribute: "Chikankari Anarkali" },
+  { quote: PLACEHOLDER, name: "Client name", attribute: "Luxury Pret" },
+  { quote: PLACEHOLDER, name: "Client name", attribute: "Festive Saree" },
+  { quote: PLACEHOLDER, name: "Client name", attribute: "Reception Gown" },
+  { quote: PLACEHOLDER, name: "Client name", attribute: "Kurta Set" },
 ];
 
-/** Existing atelier photography, reused rather than stock or fabricated
- *  client photos. */
+/** Existing atelier photography (all 2:3), reused rather than stock or
+ *  fabricated client photos. */
 const PLATES = ["/hero-arch-left.jpg", "/hero-jharokha.jpg", "/hero-arch-right.jpg"];
 
 export function Testimonials() {
-  const cards = TESTIMONIALS.flatMap((testimonial, i) => [
-    { type: "quote" as const, key: `quote-${i}`, ...testimonial },
-    { type: "image" as const, key: `image-${i}`, src: PLATES[i % PLATES.length] },
-  ]);
+  // Drop a plate in after every second quote so the rail breathes without
+  // needing one photo per testimonial.
+  const cards: Array<
+    | { type: "quote"; key: string; data: Testimonial }
+    | { type: "image"; key: string; src: string }
+  > = [];
+  let plate = 0;
+  TESTIMONIALS.forEach((data, i) => {
+    cards.push({ type: "quote", key: `quote-${i}`, data });
+    if (i % 2 === 1 && plate < PLATES.length) {
+      cards.push({ type: "image", key: `image-${plate}`, src: PLATES[plate] });
+      plate += 1;
+    }
+  });
 
   return (
     // `client-love` is the navbar "Client Love" anchor target; scroll-mt
@@ -60,14 +67,13 @@ export function Testimonials() {
       </div>
 
       <Carousel>
-        {cards.map((card) => {
-          const { key, ...rest } = card;
-          return rest.type === "quote" ? (
-            <QuoteCard key={key} {...rest} />
+        {cards.map((card) =>
+          card.type === "quote" ? (
+            <QuoteCard key={card.key} {...card.data} />
           ) : (
-            <PlateCard key={key} src={rest.src} />
-          );
-        })}
+            <PlateCard key={card.key} src={card.src} />
+          ),
+        )}
       </Carousel>
     </section>
   );
@@ -75,19 +81,19 @@ export function Testimonials() {
 
 function QuoteCard({ quote, name, attribute }: Testimonial) {
   return (
-    <div
+    <figure
       data-card
-      className="flex aspect-[4/5] w-[78vw] shrink-0 snap-start flex-col justify-between border border-rule bg-paper-deep p-[clamp(1.5rem,3vw,2.25rem)] sm:w-[320px] md:w-[360px]"
+      className="flex aspect-[2/3] w-[220px] shrink-0 snap-start flex-col justify-between border border-rule bg-paper-deep p-6 sm:w-[240px] lg:w-[260px]"
     >
-      <span aria-hidden className="font-serif text-[3rem] leading-none text-ink-mute">
+      <span aria-hidden className="font-serif text-2xl leading-none text-ink-mute">
         &ldquo;
       </span>
-      <p className="copy flex-1 pt-2 text-fine md:text-body">{quote}</p>
-      <footer className="mt-6 flex flex-col gap-1">
+      <blockquote className="copy flex-1 pt-4 text-fine">{quote}</blockquote>
+      <figcaption className="mt-4 flex flex-col gap-1">
         <span className="label text-ink">{name}</span>
         <span className="eyebrow">{attribute}</span>
-      </footer>
-    </div>
+      </figcaption>
+    </figure>
   );
 }
 
@@ -95,13 +101,13 @@ function PlateCard({ src }: { src: string }) {
   return (
     <div
       data-card
-      className="relative aspect-[4/5] w-[78vw] shrink-0 snap-start overflow-hidden bg-paper-deep sm:w-[320px] md:w-[360px]"
+      className="relative aspect-[2/3] w-[220px] shrink-0 snap-start overflow-hidden bg-paper-deep sm:w-[240px] lg:w-[260px]"
     >
       <Image
         src={src}
         alt=""
         fill
-        sizes="(max-width: 767px) 78vw, 360px"
+        sizes="(max-width: 640px) 220px, (max-width: 1024px) 240px, 260px"
         className="object-cover"
       />
     </div>

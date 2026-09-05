@@ -5,6 +5,7 @@ import { useMemo, useState } from "react";
 import { useCart } from "@/components/commerce/cart-provider";
 import { SizeGuideSheet } from "@/components/commerce/size-guide-sheet";
 import { formatMoney } from "@/lib/money";
+import { addToCart } from "@/lib/shopify/cart";
 import {
   basePatternSize,
   customSizeAttributes,
@@ -16,14 +17,16 @@ import { cn } from "@/lib/utils";
 import type { Product, Variant } from "@/lib/shopify/types";
 
 /**
- * The buy panel: price, option axes, made-to-measure, quantity, add.
+ * The buy panel: price, size axes, made-to-measure, and the two CTAs.
  *
- * Variant selection matches on every option axis rather than only the
- * one named "Size" — a size+colour product would otherwise resolve to
- * the first variant carrying the chosen size, whatever its colour. Every
- * product in the catalogue happens to have only a Size axis today, so
- * that was latent rather than broken, but matching on all of them is no
- * harder and removes the trap.
+ * Ordered to match the reference PDP — price with the tax note, the size
+ * run with a size-chart link, the made-to-order badge, then Add to Cart
+ * beside Buy It Now. Buy It Now adds the line and jumps straight to the
+ * Shopify checkout rather than opening the drawer.
+ *
+ * Variant selection matches on every option axis rather than only the one
+ * named "Size", so a size+colour product cannot resolve to the first
+ * variant carrying the chosen size whatever its colour.
  */
 export function ProductBuy({ product }: { product: Product }) {
   const axes = useMemo(
@@ -50,10 +53,10 @@ export function ProductBuy({ product }: { product: Product }) {
   const [guideOpen, setGuideOpen] = useState(false);
   const [guideTab, setGuideTab] = useState<"chart" | "custom">("chart");
 
-  const [qty, setQty] = useState(1);
   const [status, setStatus] = useState<"idle" | "adding" | "added" | "error">(
     "idle",
   );
+  const [buying, setBuying] = useState(false);
 
   const { add } = useCart();
 
@@ -78,9 +81,9 @@ export function ProductBuy({ product }: { product: Product }) {
   }, [product.variants, sizeAxis]);
 
   /* A made-to-measure order still has to sit on a real variant, so the
-     size the customer picked is replaced by the base pattern nearest
-     their bust. The measurements on the line are what the atelier works
-     to; this only decides which block they start from. */
+     size the customer picked is replaced by the base pattern nearest their
+     bust. The measurements on the line are what the atelier works to; this
+     only decides which block they start from. */
   const effective = useMemo(() => {
     if (!custom || !sizeAxis) return selected;
     const base = basePatternSize(custom, sellableSizes);
@@ -103,8 +106,10 @@ export function ProductBuy({ product }: { product: Product }) {
 
   const price = variant?.price ?? product.price;
   const soldOut = Boolean(variant && !variant.availableForSale);
+  const attributes = () =>
+    custom ? customSizeAttributes(custom, fields) : [];
 
-  async function onBuy() {
+  async function onAdd() {
     if (!variant) {
       setStatus("error");
       window.setTimeout(() => setStatus("idle"), 1600);
@@ -112,11 +117,7 @@ export function ProductBuy({ product }: { product: Product }) {
     }
     setStatus("adding");
     try {
-      await add(
-        variant.id,
-        qty,
-        custom ? customSizeAttributes(custom, fields) : [],
-      );
+      await add(variant.id, 1, attributes());
       setStatus("added");
       window.setTimeout(() => setStatus("idle"), 1400);
     } catch (err) {
@@ -126,42 +127,60 @@ export function ProductBuy({ product }: { product: Product }) {
     }
   }
 
+  /* Buy It Now leaves the site for the Shopify checkout, so it goes
+     straight to the server action for the fresh cart's checkoutUrl rather
+     than through the drawer's cart state. */
+  async function onBuyNow() {
+    if (!variant || buying) return;
+    setBuying(true);
+    try {
+      const cart = await addToCart(variant.id, 1, attributes());
+      window.location.assign(cart.checkoutUrl);
+    } catch (err) {
+      console.error("[Shahmeen] Buy it now failed:", err);
+      setBuying(false);
+    }
+  }
+
   function openGuide(tab: "chart" | "custom") {
     setGuideTab(tab);
     setGuideOpen(true);
   }
 
-  const buyLabel =
+  const addLabel =
     status === "adding"
       ? "Adding…"
       : status === "added"
         ? "Added to bag"
         : status === "error"
           ? "Try again"
-          : `Add to bag — ${formatMoney(price)}`;
+          : "Add to Cart";
 
   return (
     <div>
-      <p className="mt-6 flex items-baseline gap-3 font-serif text-2xl text-ink">
+      <div className="flex items-baseline gap-3 font-serif text-2xl text-ink">
         {formatMoney(price)}
         {product.compareAtPrice ? (
           <span className="text-base text-ink-mute line-through">
             {formatMoney(product.compareAtPrice)}
           </span>
         ) : null}
+      </div>
+      <p className="mt-1.5 text-xs text-ink-mute">
+        Inclusive of taxes. Shipping across India is complimentary.
       </p>
 
-      <div className="mt-8">
+      <div className="mt-7">
         {axes.map((axis) => {
           const isSize = axis === sizeAxis;
           return (
-            <div key={axis.name} className="border-t border-rule py-6">
-              <div className="mb-4 flex items-baseline justify-between gap-4">
+            <div key={axis.name}>
+              <div className="mb-3 flex items-baseline justify-between gap-4">
                 <span className="label text-ink-soft">
-                  {axis.name}:{" "}
-                  <span className="text-ink">
-                    {isSize && custom ? "Made to measure" : selected[axis.name]}
-                  </span>
+                  {axis.name}
+                  {isSize && custom ? (
+                    <span className="text-ink">: Made to measure</span>
+                  ) : null}
                 </span>
                 {isSize ? (
                   <button
@@ -169,7 +188,7 @@ export function ProductBuy({ product }: { product: Product }) {
                     onClick={() => openGuide("chart")}
                     className="eyebrow underline-offset-4 transition-colors hover:text-ink hover:underline"
                   >
-                    Size Guide
+                    Size Chart
                   </button>
                 ) : null}
               </div>
@@ -214,119 +233,86 @@ export function ProductBuy({ product }: { product: Product }) {
                     </button>
                   );
                 })}
-              </div>
-
-              {isSize ? (
-                custom ? (
-                  <div className="mt-3 border border-ink bg-paper-deep px-4 py-3.5">
-                    <div className="flex items-baseline justify-between gap-4">
-                      <span className="label text-ink">Made to Measure</span>
-                      <span className="flex gap-4">
-                        <button
-                          type="button"
-                          onClick={() => openGuide("custom")}
-                          className="eyebrow underline underline-offset-4 transition-colors hover:text-ink"
-                        >
-                          Edit
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => setCustom(null)}
-                          className="eyebrow underline underline-offset-4 transition-colors hover:text-ink"
-                        >
-                          Remove
-                        </button>
-                      </span>
-                    </div>
-                    <p className="mt-1.5 text-xs text-ink-soft">
-                      {customSizeSummary(custom, fields)}
-                    </p>
-                  </div>
-                ) : (
+                {/* "Custom" sits in the same run as the sizes in the
+                    reference; here it opens the made-to-measure sheet. */}
+                {isSize ? (
                   <button
                     type="button"
                     onClick={() => openGuide("custom")}
-                    className="label mt-3 w-full border border-rule py-3.5 text-ink-soft transition-colors hover:border-ink hover:text-ink"
+                    className={cn(
+                      "label border-b border-r border-rule py-3.5 transition-colors",
+                      custom
+                        ? "bg-ink text-paper"
+                        : "text-ink hover:bg-paper-deep",
+                    )}
                   >
-                    + Made to Measure
+                    Custom
                   </button>
-                )
+                ) : null}
+              </div>
+
+              {isSize && custom ? (
+                <div className="mt-3 border border-ink bg-paper-deep px-4 py-3.5">
+                  <div className="flex items-baseline justify-between gap-4">
+                    <span className="label text-ink">Made to Measure</span>
+                    <span className="flex gap-4">
+                      <button
+                        type="button"
+                        onClick={() => openGuide("custom")}
+                        className="eyebrow underline underline-offset-4 transition-colors hover:text-ink"
+                      >
+                        Edit
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setCustom(null)}
+                        className="eyebrow underline underline-offset-4 transition-colors hover:text-ink"
+                      >
+                        Remove
+                      </button>
+                    </span>
+                  </div>
+                  <p className="mt-1.5 text-xs text-ink-soft">
+                    {customSizeSummary(custom, fields)}
+                  </p>
+                </div>
               ) : null}
             </div>
           );
         })}
       </div>
 
-      <div className="border-t border-rule py-6">
-        <p className="text-sm text-ink">
-          Cut to order in our Lucknow atelier.
-        </p>
-        <p className="mt-1 text-sm text-ink-mute">
-          Dispatch in 3–4 weeks. Made-to-measure at no extra cost.
-        </p>
-      </div>
+      {/* Made-to-order badge, in the reference's place between the size run
+          and the CTAs. */}
+      <p className="mt-6 flex items-center gap-2.5 text-sm text-ink-soft">
+        <span aria-hidden className="h-2 w-2 rounded-full bg-[#4b7a52]" />
+        Made to order: cut in our Lucknow atelier, dispatched in 3–4 weeks.
+        {custom ? " Made-to-measure at no extra cost." : ""}
+      </p>
 
-      {/* One bordered bar rather than a bordered stepper beside a filled
-          button — two separate shapes at slightly different weights is
-          what read as misaligned. Sharing one outline and a single
-          divider makes the quantity control and the buy action one
-          object, and the button borrows the hero CTA's own device (the
-          inset hairline, the tick that extends on hover) rather than a
-          plain flat black rectangle. */}
-      <div className="flex border border-ink">
-        <div className="flex items-center border-r border-ink">
-          <button
-            type="button"
-            aria-label="Decrease quantity"
-            onClick={() => setQty((q) => Math.max(1, q - 1))}
-            className="w-11 py-4 text-ink-soft transition-opacity hover:opacity-60"
-          >
-            −
-          </button>
-          <span className="min-w-8 text-center text-sm tabular-nums text-ink">
-            {qty}
-          </span>
-          <button
-            type="button"
-            aria-label="Increase quantity"
-            /* legacy clamp: 1–10 */
-            onClick={() => setQty((q) => Math.min(10, q + 1))}
-            className="w-11 py-4 text-ink-soft transition-opacity hover:opacity-60"
-          >
-            +
-          </button>
-        </div>
+      <div className="mt-6 grid grid-cols-2 gap-3">
+        <button
+          type="button"
+          onClick={onAdd}
+          disabled={status === "adding" || soldOut}
+          className="label border border-ink py-4 text-ink transition-colors hover:bg-ink hover:text-paper disabled:opacity-50 disabled:hover:bg-transparent disabled:hover:text-ink"
+        >
+          {soldOut ? "Sold out" : addLabel}
+        </button>
 
         <button
           type="button"
-          onClick={onBuy}
-          disabled={status === "adding" || soldOut}
-          className="label group relative flex flex-1 items-center justify-center gap-3 bg-ink px-4 py-4 text-paper transition-opacity duration-500 hover:opacity-80 disabled:opacity-50"
+          onClick={onBuyNow}
+          disabled={buying || soldOut}
+          className="label group relative flex items-center justify-center gap-3 bg-ink py-4 text-paper transition-opacity duration-500 hover:opacity-80 disabled:opacity-50"
         >
           <span
             aria-hidden
             className="pointer-events-none absolute inset-[4px] border border-paper/25"
           />
-          {soldOut ? "Sold out" : buyLabel}
-          {!soldOut ? (
-            <span
-              aria-hidden
-              className="h-px w-5 shrink-0 bg-current transition-all duration-500 group-hover:w-8"
-            />
-          ) : null}
+          {buying ? "One moment…" : "Buy It Now"}
         </button>
       </div>
-
-      <a
-        href={`https://wa.me/+919XXXXXXXXX?text=${encodeURIComponent(
-          `Hi, I am interested in the ${product.title}`,
-        )}`}
-        target="_blank"
-        rel="noopener"
-        className="label mt-3 flex items-center justify-center gap-2 border border-rule py-3.5 text-ink-soft transition-colors hover:border-ink hover:text-ink"
-      >
-        Enquire on WhatsApp
-      </a>
 
       <SizeGuideSheet
         open={guideOpen}
