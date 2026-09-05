@@ -167,7 +167,7 @@ function SizeGuideBody({
       {tab === "custom" ? (
         <div className="border-t border-rule px-6 py-5">
           {showErrors && missing.length ? (
-            <p className="mb-3 text-xs text-brand">
+            <p className="mb-3 text-xs text-error">
               Add {missing.map((f) => f.label.toLowerCase()).join(", ")} — the
               atelier cannot cut without them.
             </p>
@@ -182,11 +182,10 @@ function SizeGuideBody({
               type="button"
               onClick={save}
               /* Same device as the Add to Bag button and the homepage
-                 hero CTA: inset hairline, bg-ink giving way to the brand
-                 terracotta on hover, tick that extends — one primary-
-                 button language across the site rather than a flat
-                 black rectangle unique to this drawer. */
-              className="label group relative flex flex-1 items-center justify-center gap-3 bg-ink py-4 text-paper transition-colors duration-500 hover:bg-brand"
+                 hero CTA: inset hairline, tick that extends — one
+                 primary-button language across the site rather than a
+                 flat black rectangle unique to this drawer. */
+              className="label group relative flex flex-1 items-center justify-center gap-3 bg-ink py-4 text-paper transition-opacity duration-500 hover:opacity-80"
             >
               <span
                 aria-hidden
@@ -235,7 +234,7 @@ function TabButton({
       className={cn(
         "label flex-1 border-b-2 py-4 transition-colors",
         active
-          ? "border-brand text-ink"
+          ? "border-ink text-ink"
           : "border-transparent text-ink-mute hover:text-ink",
       )}
     >
@@ -366,7 +365,7 @@ function ChartTab({
         <button
           type="button"
           onClick={onCustom}
-          className="label border border-ink px-6 py-3 text-ink transition-colors hover:border-brand hover:bg-brand hover:text-paper"
+          className="label border border-ink px-6 py-3 text-ink transition-colors hover:bg-ink hover:text-paper"
         >
           Enter My Measurements
         </button>
@@ -416,7 +415,7 @@ function CustomTab({
               >
                 {field.label}
                 {field.required ? (
-                  <span className="text-brand" aria-hidden>
+                  <span className="text-error" aria-hidden>
                     •
                   </span>
                 ) : null}
@@ -434,7 +433,7 @@ function CustomTab({
                   placeholder="—"
                   className={cn(
                     "w-full border bg-transparent py-2.5 pl-3 pr-12 text-sm text-ink outline-none transition-colors placeholder:text-ink-mute focus:border-ink",
-                    invalid ? "border-brand" : "border-rule",
+                    invalid ? "border-error" : "border-rule",
                   )}
                 />
                 <span className="pointer-events-none absolute inset-y-0 right-3 flex items-center text-xs text-ink-mute">

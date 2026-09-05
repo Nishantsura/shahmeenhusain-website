@@ -61,7 +61,7 @@ export function CartSheet() {
                   <Link
                     href={`/products/${line.handle}`}
                     onClick={() => setOpen(false)}
-                    className="font-serif text-base leading-snug text-ink hover:text-brand"
+                    className="font-serif text-base leading-snug text-ink transition-opacity hover:opacity-60"
                   >
                     {line.productTitle}
                   </Link>
@@ -121,7 +121,7 @@ export function CartSheet() {
                       type="button"
                       disabled={busy}
                       onClick={() => remove(line.id)}
-                      className="eyebrow underline-offset-4 transition-colors hover:text-brand hover:underline disabled:opacity-40"
+                      className="eyebrow underline-offset-4 transition-colors hover:text-ink hover:underline disabled:opacity-40"
                     >
                       Remove
                     </button>

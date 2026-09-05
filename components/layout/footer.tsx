@@ -1,117 +1,131 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
 
-import { cn } from "@/lib/utils";
+/* Policy and brand-info routes don't exist yet (see AGENTS.md "Not wired
+   up") — these point at /contact as a holding page until dedicated
+   policy/FAQ/stores pages are built. Swap the hrefs in one place here
+   once those routes exist. */
+const POLICIES = [
+  { label: "Privacy Policy", href: "/contact" },
+  { label: "Shipping Policy", href: "/contact" },
+  { label: "Return & Exchange", href: "/contact" },
+  { label: "Terms & Conditions", href: "/contact" },
+];
 
-const NAV = [
-  { label: "Home", href: "/" },
-  { label: "Shop", href: "/collections" },
-  { label: "Discover", href: "/discover" },
-  { label: "Contact", href: "/contact" },
+const BRAND_LINKS = [
+  { label: "FAQ's", href: "/contact" },
+  { label: "Our Story", href: "/discover" },
+  { label: "Contact Us", href: "/contact" },
+  { label: "Our Stores", href: "/contact" },
 ];
 
 const SOCIAL = [
   { label: "Instagram", href: "https://instagram.com" },
   { label: "WhatsApp", href: "https://wa.me/+919XXXXXXXXX" },
-  { label: "Policies", href: "/contact" },
 ];
 
 /**
- * Pinned footer.
- *
- * This is fixed behind the page rather than appended to the end of it —
- * `app/layout.tsx` stacks `main` above it and leaves a viewport-tall
- * spacer underneath, so the page slides off the footer instead of the
- * footer scrolling up into view. It only ever needs one screen, which is
- * why it can be `h-svh` and pinned.
+ * Four-zone footer matching the reference: brand blurb, two link columns,
+ * socials + newsletter, copyright. Appended at the end of the page — not
+ * pinned/reveal-behind like the previous design.
  */
 export function Footer() {
-  const pathname = usePathname();
-
   return (
-    <footer className="fixed inset-x-0 bottom-0 z-0 h-svh overflow-hidden bg-panel">
-      <div className="gutter flex h-full flex-col justify-between py-[clamp(1.5rem,3vw,2.2rem)]">
-        <nav className="flex flex-wrap items-baseline gap-x-5">
-          {NAV.map((item, i) => (
-            <span key={item.href} className="flex items-baseline gap-x-5">
-              <Link
-                href={item.href}
-                className={cn(
-                  "statement transition-colors hover:text-paper",
-                  /* On the dark panel the ink tokens are near-invisible;
-                     dimming is a wash of `paper`, not a darker ink. */
-                  pathname === item.href ? "text-paper" : "text-paper/35",
-                )}
-              >
-                {item.label}
-              </Link>
-              {i < NAV.length - 1 ? (
-                <span aria-hidden className="statement text-paper/20">
-                  /
-                </span>
-              ) : null}
-            </span>
-          ))}
-        </nav>
+    <footer className="border-t border-rule bg-paper text-ink">
+      <div className="gutter grid grid-cols-1 gap-10 py-[clamp(2.5rem,5vw,4.5rem)] md:grid-cols-[1.4fr_1fr_1fr_1.3fr]">
+        <div>
+          <Link href="/" className="label text-ink">
+            Shahmeen Husain
+          </Link>
+          <p className="copy mt-4 max-w-[38ch] text-ink-soft">
+            Shahmeen Husain&rsquo;s ensembles are a quiet study in
+            embroidery, drape and restraint &mdash; hand-worked couture for
+            the modern trousseau.
+          </p>
+        </div>
 
-        <div className="flex flex-col justify-between gap-10 md:flex-row md:items-end">
-          <div className="flex flex-col gap-5">
-            <Link
-              href="/"
-              className="label text-paper"
-            >
-              Shahmeen Husain
-            </Link>
-            <p className="font-body text-fine text-paper/60">
-              © {new Date().getFullYear()}
-            </p>
-          </div>
+        <FooterColumn title="Policies" links={POLICIES} />
+        <FooterColumn title="The Brand" links={BRAND_LINKS} />
 
-          <div className="flex w-full flex-col gap-[clamp(1.25rem,2.5vw,2.2rem)] md:w-[25rem]">
-            <p className="lead text-body text-paper">
-              Flagship Store, Road No. 12
-              <br />
-              Banjara Hills
-              <br />
-              Hyderabad, Telangana 500034
-            </p>
-
-            <a
-              href="mailto:hello@shahmeenhusain.com"
-              className="lead text-body text-paper transition-colors hover:text-gold"
-            >
-              hello@shahmeenhusain.com
-            </a>
-
-            <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-col gap-6">
+          <div>
+            <p className="label mb-3 text-ink-mute">Follow</p>
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
               {SOCIAL.map((item, i) => (
-                <span key={item.label} className="flex items-center gap-2">
+                <span key={item.label} className="flex items-center gap-3">
                   <a
                     href={item.href}
-                    target={item.href.startsWith("http") ? "_blank" : undefined}
-                    rel={item.href.startsWith("http") ? "noopener" : undefined}
-                    className="label text-paper transition-colors hover:text-gold"
+                    target="_blank"
+                    rel="noopener"
+                    className="label text-ink transition-opacity hover:opacity-60"
                   >
                     {item.label}
                   </a>
                   {i < SOCIAL.length - 1 ? (
-                    <span aria-hidden className="label text-paper/40">
+                    <span aria-hidden className="label text-ink-mute">
                       /
                     </span>
                   ) : null}
                 </span>
               ))}
             </div>
+          </div>
 
-            <p className="label max-w-[42ch] font-light leading-[1.9] text-paper/60">
-              Every piece is cut, embroidered and finished by hand in our own
-              atelier. We pay our karigars by the hour, not by the piece.
+          <div>
+            <p className="label mb-3 text-ink-mute">Subscribe to Our Newsletter</p>
+            <p className="copy mb-3 text-ink-soft">
+              Early access to new launches and private previews.
             </p>
+            {/* Cosmetic — not wired to a backend, per AGENTS.md. */}
+            <form className="flex border border-rule" onSubmit={(e) => e.preventDefault()}>
+              <input
+                type="email"
+                placeholder="Your Email"
+                className="copy min-w-0 flex-1 bg-transparent px-3 py-2.5 text-ink placeholder:text-ink-mute focus:outline-none"
+              />
+              <button
+                type="submit"
+                className="label shrink-0 bg-ink px-4 text-paper transition-opacity hover:opacity-80"
+              >
+                Subscribe
+              </button>
+            </form>
           </div>
         </div>
       </div>
+
+      <div className="gutter border-t border-rule py-5">
+        <p className="label text-ink-mute">
+          &copy; {new Date().getFullYear()} Shahmeen Husain.
+        </p>
+      </div>
     </footer>
+  );
+}
+
+function FooterColumn({
+  title,
+  links,
+}: {
+  title: string;
+  links: { label: string; href: string }[];
+}) {
+  return (
+    <div>
+      <p className="label mb-3 text-ink-mute">{title}</p>
+      <ul className="flex flex-col gap-2">
+        {links.map((link) => (
+          <li key={link.label}>
+            <Link
+              href={link.href}
+              className="label text-ink transition-opacity hover:opacity-60"
+            >
+              {link.label}
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </div>
   );
 }

@@ -27,7 +27,7 @@ export function MobileMenu({ items }: { items: MenuItem[] }) {
         <button
           type="button"
           aria-label="Menu"
-          className="flex flex-col gap-[5px] text-current md:hidden"
+          className="flex flex-col gap-[5px] text-current xl:hidden"
         >
           <span className="block h-px w-6 bg-current" />
           <span className="block h-px w-6 bg-current" />
@@ -48,13 +48,13 @@ export function MobileMenu({ items }: { items: MenuItem[] }) {
                   type="button"
                   onClick={() => setExpanded((e) => (e === item.id ? null : item.id))}
                   aria-expanded={expanded === item.id}
-                  className="flex w-full items-center justify-between py-4 text-left font-serif text-2xl text-ink transition-colors hover:text-brand"
+                  className="flex w-full items-center justify-between py-4 text-left font-serif text-2xl text-ink transition-opacity hover:opacity-60"
                 >
                   {item.title}
                   <span
                     aria-hidden
                     className={cn(
-                      "ml-4 text-brand transition-transform duration-300",
+                      "ml-4 text-ink transition-transform duration-300",
                       expanded === item.id ? "rotate-45" : "rotate-0",
                     )}
                   >
@@ -77,7 +77,7 @@ export function MobileMenu({ items }: { items: MenuItem[] }) {
                           key={child.id}
                           href={child.href}
                           onClick={close}
-                          className="label py-2.5 font-light text-ink-soft transition-colors hover:text-brand"
+                          className="label py-2.5 font-light text-ink-soft transition-colors hover:text-ink"
                         >
                           {child.title}
                         </Link>
@@ -91,7 +91,7 @@ export function MobileMenu({ items }: { items: MenuItem[] }) {
                 key={item.id}
                 href={item.href}
                 onClick={close}
-                className="border-b border-rule py-4 font-serif text-2xl text-ink transition-colors hover:text-brand"
+                className="border-b border-rule py-4 font-serif text-2xl text-ink transition-opacity hover:opacity-60"
               >
                 {item.title}
               </Link>

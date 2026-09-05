@@ -7,9 +7,9 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-manrope);
+  --font-sans: var(--font-raleway);
   --font-mono: var(--font-geist-mono);
-  --font-heading: var(--font-cormorant);
+  --font-heading: var(--font-display);
   --color-ring: var(--ring);
   --color-input: var(--input);
   --color-border: var(--border);
@@ -35,69 +35,76 @@
   --radius-4xl: calc(var(--radius) * 2.6);
 
   /* ================================================================
-     SHAHMEEN HUSAIN — DESIGN SYSTEM
+     SHAHMEEN HUSAIN — DESIGN SYSTEM (v2, monochrome)
      ================================================================
 
-     Two typefaces, ten colours, seven type sizes, three trackings.
-     Nothing outside this block is a design decision; every component
-     spends these tokens and none of them invents its own value.
+     Rebuilt 2026-09-05 to match the layout and editorial register of
+     anushreereddydesign.com, at the client's explicit direction, after
+     the earlier earthy/couture-arch direction was rejected on review.
+     Two typefaces, monochrome only (no colour accent), seven type sizes,
+     three trackings. Nothing outside this block is a design decision;
+     every component spends these tokens and none of them invents its
+     own value.
 
      ---- 1. GROUND ----
-     Off-white, not oat. The previous ground (#F1E7D6) carried enough
-     yellow to read as aged paper, which flattened the photography —
-     garments shot on cream seamless had nothing to sit against. The
-     ground is now a near-white with only a whisper of warmth in it, so
-     the clothes supply the colour and the page supplies the light.
-     `paper-deep` is one step down, for bands that need to recede; it is
-     the same hue, never a different one. */
-  --color-paper: #FAF8F4;        /* off-white — page ground */
-  --color-paper-deep: #F1ECE3;   /* one step down — recessed bands, cards */
+     Pure white. Not off-white, not warm — the reference runs a stark
+     white ground with black ink and lets the product photography supply
+     all the colour on the page. `paper-deep` is the one permitted step
+     down, a hairline-adjacent near-white for recessed bands/cards; it is
+     still neutral grey, never tinted. */
+  /* Routed through --sh-* source vars (defined in :root / .dark below)
+     rather than written as literals, because `@theme inline` bakes a
+     literal straight into every `bg-paper`/`text-ink` and a literal can't
+     be re-declared for dark mode. Referencing a var keeps the utility
+     overridable while the light values stay exactly as they were. */
+  --color-paper: var(--sh-paper);        /* pure white — page ground */
+  --color-paper-deep: var(--sh-paper-deep); /* one step down — recessed bands, cards */
 
   /* ---- 2. INK ----
-     Three weights of one warm near-black, and one hairline. Contrast
+     Three weights of true neutral grey/black, and one hairline. Contrast
      descends: ink for anything that must be read, ink-soft for copy
      that supports it, ink-mute for metadata nobody reads twice. */
-  --color-ink: #211D19;          /* primary text, and the inverted panel */
-  --color-ink-soft: #5E554C;     /* secondary copy */
-  --color-ink-mute: #928779;     /* captions, meta, quiet labels */
-  --color-rule: rgba(33, 29, 25, 0.13);
+  --color-ink: var(--sh-ink);          /* primary text, and the inverted panel */
+  --color-ink-soft: var(--sh-ink-soft); /* secondary copy */
+  --color-ink-mute: var(--sh-ink-mute); /* captions, meta, quiet labels */
+  --color-rule: var(--sh-rule);
 
   /* ---- 3. DARK GROUNDS ----
-     `panel` is ink used as a surface. `umber` is deeper still and exists
-     only to sit under photography, where a scrim has to win against a
-     bright image without turning grey. */
-  --color-panel: #211D19;
-  --color-umber: #14100D;
+     `panel` is ink used as a surface. `umber` is a hair deeper still and
+     exists only to sit under photography, where a scrim has to win
+     against a bright image. Both are true neutrals now, no warmth. */
+  --color-panel: var(--sh-panel);
+  --color-umber: var(--sh-umber);
   /* Same colour as `umber`, as an R G B triplet — text-shadows and
      scrims need to dial the opacity per use (a caption's shadow is
      stronger than a headline's), and `rgb()`/opacity utilities can't
      do that against a hex token. Every umber shadow on the site reads
      `rgb(var(--color-umber-rgb) / <alpha>)` off this one value instead
      of retyping the colour as a literal. */
-  --color-umber-rgb: 20 16 13;
+  --color-umber-rgb: var(--sh-umber-rgb);
 
   /* ---- 4. ACCENT ----
-     One accent and one metal, both used sparingly. Terracotta is the
-     brand mark — section numbers, prices, hover states. Gold is
-     ornament only: hairlines, rules, the arch. Deepened from #BE9B62,
-     which was tuned against the old oat ground and goes invisible on
-     off-white. */
-  --color-brand: #9E4A24;        /* burnt terracotta */
-  --color-gold: #A8823F;         /* antique gold */
+     None, by design. The reference carries zero colour accent — every
+     hover/active/price/label state below is monochrome (weight, size,
+     underline or an ink-mute→ink shift do the work an accent used to).
+     `--color-error` exists purely for form validation states, which are
+     a UX necessity, not a design accent, and is never used decoratively. */
+  --color-error: #B3261E;
 
   /* ---- 5. FACES ----
-     Cormorant Garamond — an old-style Garamond with generous contrast
-     and calligraphic warmth. Set in caps for every headline, it reads as
-     heritage couture rather than magazine masthead, which is where the
-     previous didone (Bodoni Moda) landed. Elegant thins hold at the
-     large display sizes it is reserved for; it is never used as body.
+     Carla Sans — the display face for every headline and hero statement.
+     A sans-serif (the name says so — despite the `--font-serif` bridge
+     variable below, which is just Tailwind's `font-serif` utility name,
+     not a claim about the letterforms). Self-hosted via next/font/local
+     from public/fonts/carla-sans/ (see app/layout.tsx) — four weights,
+     Light through Bold.
 
-     Manrope — a soft grotesque, quieter and warmer than a geometric
-     sans. Garamond serif over a humanist-leaning grotesque is a calm,
-     modern luxury pairing. It carries every word that is not a headline. */
-  --font-display: var(--font-cormorant);
-  --font-serif: var(--font-cormorant);
-  --font-body: var(--font-manrope);
+     Raleway — carries every word that isn't a headline: nav, body,
+     buttons, labels, captions. Self-hosted via next/font (see
+     app/layout.tsx), same as the rest of the app's fonts. */
+  --font-display: var(--font-carla), -apple-system, "Helvetica Neue", Arial, sans-serif;
+  --font-serif: var(--font-display);
+  --font-body: var(--font-raleway), Arial, sans-serif;
 
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-in-out-quint: cubic-bezier(0.83, 0, 0.17, 1);
@@ -107,28 +114,26 @@
      and 1600px and then capped — above 1600 the layout stops growing,
      and unbounded vw type looks absurd on a 27" display. The three text
      steps are fixed: body copy that grows with the viewport is a
-     readability bug, not a feature.
-
-     Everything is smaller than it was. Bodoni's high contrast makes it
-     read larger than Marcellus at the same size, and the old scale was
-     set to compensate for a face that needed the help. */
-  --text-mega: clamp(3.25rem, 8vw, 7.75rem);       /* panel headlines */
-  --text-display: clamp(2.25rem, 4.4vw, 4.5rem);   /* section headlines */
-  --text-title: clamp(1.75rem, 2.8vw, 2.75rem);    /* block titles */
-  --text-lead: clamp(1.0625rem, 1.7vw, 1.625rem);  /* lead copy */
+     readability bug, not a feature. Sized down slightly from v1 to match
+     the reference's quieter, smaller-scale editorial register. */
+  --text-mega: clamp(3rem, 7.5vw, 7rem);           /* panel headlines */
+  --text-display: clamp(2rem, 4vw, 4rem);          /* section headlines */
+  --text-title: clamp(1.5rem, 2.4vw, 2.5rem);      /* block titles */
+  --text-lead: clamp(1rem, 1.5vw, 1.375rem);       /* lead copy */
   --text-body: 0.9375rem;                          /* running copy */
   --text-fine: 0.8125rem;                          /* captions, prices */
-  --text-label: 0.72rem;                           /* every caps label */
+  --text-label: 0.75rem;                           /* every caps label */
 
   /* ---- 7. TRACKING ----
      Three values, and which one you use follows from the size, not from
      taste. Caps micro-type needs the widest; caps at reading size needs
-     less; the didone display needs almost none, because its own
-     sidebearings are already generous and jamming flared serifs
-     together is what makes a display face read cheap. */
-  --tracking-label: 0.26em;      /* uppercase micro — labels, nav, buttons */
-  --tracking-caps: 0.13em;       /* uppercase at reading size */
-  --tracking-display: 0.02em;    /* the didone headlines */
+     less; the display headings want *negative* tracking (roughly -3% of
+     the size) — modelled on the reference's own tight display headlines,
+     which is what makes a small display heading read as an edited
+     masthead rather than default browser spacing. */
+  --tracking-label: 0.16em;      /* uppercase micro — labels, nav, buttons */
+  --tracking-caps: 0.1em;        /* uppercase at reading size */
+  --tracking-display: -0.03em;   /* serif headlines — tight, negative */
 
   /* ---- 8. SPACE ----
      Two rhythm tokens, not one. `-section` is a real boundary: the last
@@ -149,14 +154,13 @@
 }
 
 
-/* shadcn/ui's own token names, wired to the brand palette above rather
-   than to its stock greyscale. Without this bridge every shadcn
+/* shadcn/ui's own token names, wired to the monochrome palette above
+   rather than to its stock greyscale. Without this bridge every shadcn
    primitive (dialog, input, badge, button) renders on pure white with
    neutral-grey borders and sits visibly outside the design system.
 
-   `--radius: 0` is deliberate. Rounded corners are a software
-   convention; a couture house sets type and rules on square edges, and
-   the arches are the only curve on the page. */
+   `--radius: 0` is deliberate — square corners everywhere, matching the
+   reference's edge-to-edge editorial layout. */
 :root {
   --background: var(--color-paper);
   --foreground: var(--color-ink);
@@ -172,11 +176,49 @@
   --muted-foreground: var(--color-ink-mute);
   --accent: var(--color-paper-deep);
   --accent-foreground: var(--color-ink);
-  --destructive: var(--color-brand);
+  --destructive: var(--color-error);
   --border: var(--color-rule);
   --input: var(--color-rule);
-  --ring: var(--color-brand);
+  --ring: var(--color-ink);
   --radius: 0px;
+}
+
+
+/* ================================================================
+   PALETTE SOURCE + DARK MODE (light-mode toggle in the header)
+   ================================================================
+
+   The `--sh-*` vars are the single source of the palette; the theme
+   tokens above reference them. Light values here match the original
+   literals exactly. The header carries a light-mode on/off control (the
+   reference's "Light Mode: On"); off adds `.dark` to <html>, which just
+   re-declares these source vars — nothing component-side changes, because
+   every component spends the theme tokens that read from them. The
+   inversion is symmetric: `paper` (page ground) goes near-black, `panel`
+   (the inverted dark ground — cart, footer) goes light, and `text-paper`
+   on a panel keeps the right contrast on either side of the swap. */
+:root {
+  --sh-paper: #ffffff;
+  --sh-paper-deep: #f5f5f5;
+  --sh-ink: #000000;
+  --sh-ink-soft: #4d4d4d;
+  --sh-ink-mute: #999999;
+  --sh-rule: rgba(0, 0, 0, 0.12);
+  --sh-panel: #000000;
+  --sh-umber: #0a0a0a;
+  --sh-umber-rgb: 10 10 10;
+}
+
+.dark {
+  --sh-paper: #0b0b0b;
+  --sh-paper-deep: #161616;
+  --sh-ink: #f5f5f5;
+  --sh-ink-soft: #b5b5b5;
+  --sh-ink-mute: #7a7a7a;
+  --sh-rule: rgba(255, 255, 255, 0.14);
+  --sh-panel: #f5f5f5;
+  --sh-umber: #050505;
+  --sh-umber-rgb: 5 5 5;
 }
 
 
@@ -204,9 +246,12 @@
   h1, h2, h3, h4, h5, h6 {
     @apply font-serif text-ink;
     /* Match `.statement`: a bare heading that never picks up a display
-       class still has to be the Cormorant cut, or the two look like
-       different typefaces. */
-    font-weight: 500;
+       class still has to be the Carla Sans cut, or the two look like
+       different typefaces. No forced text-transform here — the
+       reference sets case in the copy itself (a collection name typed
+       in caps, a product title typed in caps), not via CSS, so a
+       heading's case should always be whatever its content actually is. */
+    font-weight: 400;
     line-height: 1.15;
     letter-spacing: var(--tracking-display);
   }
@@ -263,28 +308,31 @@
      by hand — which is how the site ended up with six different sizes
      and five different trackings all meaning "small caps label".
 
-       .statement / -mega / -tight   didone headlines
-       .lead                         large caps copy under a headline
+       .statement / -mega / -tight   serif headlines, case follows content
+       .lead                         quiet sentence-case tagline under a headline
        .copy                         running sentence-case paragraphs
-       .label                        every uppercase micro label
+       .label                        every uppercase micro label (nav, buttons, prices)
        .eyebrow                      .label, but quiet
 
-     Colour is NOT baked in except where the role implies it, so a label
-     on a dark panel is `.label text-paper` and one in terracotta is
-     `.label text-brand`.
-     ================================================================ */
+     No forced text-transform on `.statement`/`.lead`/`.copy` — the
+     reference sets case in the copy itself, not via CSS. `.label` is the
+     one role that *is* always caps, because nav items and buttons are
+     typed sentence-case in the CMS/markup and the boutique convention of
+     small tracked-out caps is a presentation choice, not a content one.
 
-  /* Garamond display. Cormorant carries plenty of thick/thin contrast of
-     its own, so the drama comes from the face, not an optical-size axis.
-     Weight 500 gives the caps enough body to hold at section size without
-     closing the elegant thins; the largest cuts stay light by choice. */
+     Colour is NOT baked in except where the role implies it, so a label
+     on a dark panel is `.label text-paper`. */
+
+  /* Carla Sans display, Regular weight — the quiet, editorial register
+     the reference uses for headlines. Light/Semibold/Bold are all real
+     loaded cuts (see app/layout.tsx) if a heavier moment is ever needed,
+     rather than the browser synthesising one. */
   .statement {
     font-family: var(--font-display);
-    font-weight: 500;
+    font-weight: 400;
     font-size: var(--text-display);
     line-height: 1.1;
     letter-spacing: var(--tracking-display);
-    text-transform: uppercase;
     color: var(--color-ink);
   }
 
@@ -292,7 +340,7 @@
     font-size: var(--text-mega);
     /* Tracking is a ratio of the size, so the em value that opens up a
        2rem headline blows a 7rem one apart. Close it at the top end. */
-    letter-spacing: 0;
+    letter-spacing: -0.01em;
     line-height: 1;
   }
 
@@ -300,22 +348,22 @@
     font-size: var(--text-title);
   }
 
-  /* Lead copy — uppercase, set large, sitting directly under a
-     statement. Caps at reading size is the house voice; it survives only
-     at this tracking and this line-height, and only for two or three
-     lines at a time. */
+  /* Lead copy — the quiet sentence-case tagline that sits directly under
+     a hero/banner heading (e.g. "A timeless romance in thread, texture,
+     and memory."). Sentence case, muted ink, generous leading — this is
+     the reference's actual tagline treatment, not caps. */
   .lead {
     font-family: var(--font-body);
     font-weight: 300;
     font-size: var(--text-lead);
-    line-height: 1.45;
-    letter-spacing: var(--tracking-caps);
-    text-transform: uppercase;
+    line-height: 1.5;
+    letter-spacing: normal;
+    color: var(--color-ink-soft);
   }
 
-  /* Running copy — the only sentence-case text on the site. Long-form
-     prose (the about page, product descriptions) is unreadable in caps,
-     so it gets ordinary Manrope at a generous leading. */
+  /* Running copy — sentence-case body text. Long-form prose (the about
+     page, product descriptions) is unreadable in caps, so it gets
+     ordinary Raleway at a generous leading. */
   .copy {
     font-family: var(--font-body);
     font-weight: 400;
@@ -351,6 +399,58 @@
      contain. */
   .section-y {
     padding-block: var(--space-section);
+  }
+
+  /* Navbar links. The reference's register: Raleway (our secondary face),
+     small, tracked-out caps, quiet weight — smaller than `.label` so the
+     bar reads as a whisper over the imagery, not a headline. The hover is
+     a hairline that grows in from the left under the word; `currentColor`
+     lets it be white over the transparent bar and ink once the bar turns
+     solid, without a second rule. */
+  .nav-link {
+    position: relative;
+    font-family: var(--font-body);
+    font-weight: 400;
+    font-size: 0.66rem;
+    line-height: 1.1;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+  .nav-link::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    bottom: -6px;
+    height: 1px;
+    width: 100%;
+    background: currentColor;
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.45s var(--ease-out-expo);
+  }
+  .nav-link:hover::after,
+  .nav-link[data-active="true"]::after {
+    transform: scaleX(1);
+  }
+
+  /* The hero call-to-action — a small hairline-outlined caps button, the
+     reference's "SHOP HERE". Inverts on hover. `currentColor` again, so it
+     is white over the video and needs no dark variant. */
+  .hero-btn {
+    font-family: var(--font-body);
+    font-weight: 500;
+    font-size: 0.68rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    border: 1px solid currentColor;
+    padding: 0.85rem 2.25rem;
+    transition: background-color 0.4s var(--ease-out-expo),
+      color 0.4s var(--ease-out-expo);
+  }
+  .hero-btn:hover {
+    background: #fff;
+    color: #111;
   }
 }
 

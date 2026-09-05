@@ -83,8 +83,8 @@ export default async function ProductPage({
             <ProductGallery title={product.title} />
           </div>
 
-          <div className="contents md:sticky md:top-0 md:col-start-2 md:row-start-1 md:flex md:min-h-screen md:flex-col md:justify-center md:px-10 md:pt-header md:pb-16 lg:px-16">
-            <div className="order-1 px-5 pb-8 pt-[calc(var(--spacing-header)+28px)] md:p-0">
+          <div className="contents md:sticky md:top-0 md:col-start-2 md:row-start-1 md:flex md:min-h-screen md:flex-col md:justify-center md:px-10 md:pb-16 lg:px-16">
+            <div className="order-1 px-5 pb-8 pt-8 md:p-0">
               <div className="flex items-baseline justify-between gap-4">
                 <nav className="eyebrow flex gap-2">
                   <Link href="/collections" className="transition-colors hover:text-ink">
@@ -135,7 +135,7 @@ export default async function ProductPage({
         <div className="container-edge grid gap-8 py-14 md:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)] md:gap-14 md:py-20">
           <h2 className="statement statement-tight md:sticky md:top-28 md:self-start">
             The Piece
-            <span aria-hidden className="mt-4 block h-px w-12 bg-gold/60" />
+            <span aria-hidden className="mt-4 block h-px w-12 bg-ink/30" />
           </h2>
 
           <Accordion type="single" collapsible defaultValue="p-1">
@@ -269,10 +269,9 @@ export default async function ProductPage({
 
 /* The accordion items all take the same shape; naming it keeps the
    editorial section readable as a list of sections rather than as four
-   copies of the same three wrappers. The two-digit index in `text-brand`
-   is the same "section number" convention craft.tsx uses for its pillars
-   — terracotta is reserved for exactly this, per the palette notes in
-   app/globals.css, and the accordion had never picked it up. */
+   copies of the same three wrappers. The two-digit index is quiet
+   metadata, not a call to action, so it takes the muted ink tone rather
+   than an accent colour. */
 function Panel({
   value,
   index,
@@ -288,7 +287,7 @@ function Panel({
     <AccordionItem value={value} className="border-b border-rule">
       <AccordionTrigger className="py-4 text-ink hover:no-underline">
         <span className="flex items-baseline gap-3">
-          <span className="label text-brand">{String(index).padStart(2, "0")}</span>
+          <span className="label text-ink-mute">{String(index).padStart(2, "0")}</span>
           <span className="label text-ink">{label}</span>
         </span>
       </AccordionTrigger>

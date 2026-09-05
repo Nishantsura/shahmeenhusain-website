@@ -88,9 +88,8 @@ export default async function HomePage() {
   };
 
   const chikankari: Category = {
-    title: "Chikankari",
-    blurb:
-      "The needlework Lucknow is named for — shadow work and jaali laid by hand on mull, organza and silk, the atelier's own craft.",
+    title: "The Chikankari Edit",
+    blurb: "Shadow work and jaali, laid entirely by hand.",
     href: "/collections/chikankari",
     image: firstImage(chikan.products),
   };

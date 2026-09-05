@@ -33,10 +33,10 @@ export function CollectionIndex({ collections }: { collections: CollectionCard[]
               </div>
 
               <div className="mt-5 flex items-baseline justify-between gap-4 border-t border-rule pt-4">
-                <h2 className="statement statement-tight text-[clamp(1.35rem,2vw,1.85rem)] transition-colors group-hover:text-brand">
+                <h2 className="statement statement-tight text-[clamp(1.35rem,2vw,1.85rem)] transition-opacity group-hover:opacity-60">
                   {collection.title}
                 </h2>
-                <span className="shrink-0 font-body text-fine tabular-nums tracking-caps text-brand">
+                <span className="shrink-0 font-body text-fine tabular-nums tracking-caps text-ink-mute">
                   {String(i + 1).padStart(2, "0")}
                 </span>
               </div>

@@ -167,7 +167,7 @@ export function ProductBuy({ product }: { product: Product }) {
                   <button
                     type="button"
                     onClick={() => openGuide("chart")}
-                    className="eyebrow underline-offset-4 transition-colors hover:text-brand hover:underline"
+                    className="eyebrow underline-offset-4 transition-colors hover:text-ink hover:underline"
                   >
                     Size Guide
                   </button>
@@ -225,14 +225,14 @@ export function ProductBuy({ product }: { product: Product }) {
                         <button
                           type="button"
                           onClick={() => openGuide("custom")}
-                          className="eyebrow underline underline-offset-4 transition-colors hover:text-brand"
+                          className="eyebrow underline underline-offset-4 transition-colors hover:text-ink"
                         >
                           Edit
                         </button>
                         <button
                           type="button"
                           onClick={() => setCustom(null)}
-                          className="eyebrow underline underline-offset-4 transition-colors hover:text-brand"
+                          className="eyebrow underline underline-offset-4 transition-colors hover:text-ink"
                         >
                           Remove
                         </button>
@@ -246,7 +246,7 @@ export function ProductBuy({ product }: { product: Product }) {
                   <button
                     type="button"
                     onClick={() => openGuide("custom")}
-                    className="label mt-3 w-full border border-rule py-3.5 text-ink-soft transition-colors hover:border-brand hover:text-brand"
+                    className="label mt-3 w-full border border-rule py-3.5 text-ink-soft transition-colors hover:border-ink hover:text-ink"
                   >
                     + Made to Measure
                   </button>
@@ -271,16 +271,15 @@ export function ProductBuy({ product }: { product: Product }) {
           what read as misaligned. Sharing one outline and a single
           divider makes the quantity control and the buy action one
           object, and the button borrows the hero CTA's own device (the
-          inset hairline, the tick that extends on hover, bg-ink giving
-          way to the brand terracotta) rather than a plain flat black
-          rectangle. */}
+          inset hairline, the tick that extends on hover) rather than a
+          plain flat black rectangle. */}
       <div className="flex border border-ink">
         <div className="flex items-center border-r border-ink">
           <button
             type="button"
             aria-label="Decrease quantity"
             onClick={() => setQty((q) => Math.max(1, q - 1))}
-            className="w-11 py-4 text-ink-soft transition-colors hover:text-brand"
+            className="w-11 py-4 text-ink-soft transition-opacity hover:opacity-60"
           >
             −
           </button>
@@ -292,7 +291,7 @@ export function ProductBuy({ product }: { product: Product }) {
             aria-label="Increase quantity"
             /* legacy clamp: 1–10 */
             onClick={() => setQty((q) => Math.min(10, q + 1))}
-            className="w-11 py-4 text-ink-soft transition-colors hover:text-brand"
+            className="w-11 py-4 text-ink-soft transition-opacity hover:opacity-60"
           >
             +
           </button>
@@ -302,7 +301,7 @@ export function ProductBuy({ product }: { product: Product }) {
           type="button"
           onClick={onBuy}
           disabled={status === "adding" || soldOut}
-          className="label group relative flex flex-1 items-center justify-center gap-3 bg-ink px-4 py-4 text-paper transition-colors duration-500 hover:bg-brand disabled:opacity-50 disabled:hover:bg-ink"
+          className="label group relative flex flex-1 items-center justify-center gap-3 bg-ink px-4 py-4 text-paper transition-opacity duration-500 hover:opacity-80 disabled:opacity-50"
         >
           <span
             aria-hidden
@@ -324,7 +323,7 @@ export function ProductBuy({ product }: { product: Product }) {
         )}`}
         target="_blank"
         rel="noopener"
-        className="label mt-3 flex items-center justify-center gap-2 border border-rule py-3.5 text-ink-soft transition-colors hover:border-brand hover:text-brand"
+        className="label mt-3 flex items-center justify-center gap-2 border border-rule py-3.5 text-ink-soft transition-colors hover:border-ink hover:text-ink"
       >
         Enquire on WhatsApp
       </a>

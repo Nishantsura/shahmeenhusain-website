@@ -51,7 +51,7 @@ function CarouselButton({
       type="button"
       aria-label={label}
       onClick={onClick}
-      className="flex h-11 w-11 items-center justify-center border border-rule text-ink transition-colors hover:border-ink hover:bg-ink hover:text-paper"
+      className="flex h-10 w-10 items-center justify-center border border-rule text-ink transition-colors hover:bg-ink hover:text-paper"
     >
       <svg
         viewBox="0 0 24 24"

@@ -49,7 +49,7 @@ export default function ContactPage() {
                       href="https://wa.me/+919XXXXXXXXX"
                       target="_blank"
                       rel="noopener"
-                      className="transition-colors hover:text-brand"
+                      className="transition-colors hover:text-ink"
                     >
                       WhatsApp — chat with us
                     </a>
@@ -57,7 +57,7 @@ export default function ContactPage() {
                   <li>
                     <a
                       href="mailto:hello@shahmeenhusain.com"
-                      className="transition-colors hover:text-brand"
+                      className="transition-colors hover:text-ink"
                     >
                       hello@shahmeenhusain.com
                     </a>

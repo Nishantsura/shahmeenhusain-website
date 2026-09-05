@@ -1,0 +1,50 @@
+import Image from "next/image";
+import Link from "next/link";
+
+export type SplitPanel = {
+  title: string;
+  href: string;
+  image?: string;
+};
+
+/**
+ * Two-panel full-bleed split — the reference's Womenswear/Menswear
+ * layout. Shahmeen Husain doesn't carry menswear, so the two panels
+ * here are the house's two top-level lines instead; the visual pattern
+ * (two edge-to-edge photographs, each with its own heading and one
+ * "Shop Here" action) is kept exactly.
+ */
+export function CategorySplit({ panels }: { panels: SplitPanel[] }) {
+  const shown = panels.filter((p) => p.image);
+  if (shown.length < 2) return null;
+
+  return (
+    <section className="grid grid-cols-1 md:grid-cols-2">
+      {shown.slice(0, 2).map((panel) => (
+        <Link
+          key={panel.href}
+          href={panel.href}
+          className="group relative flex h-[70vh] min-h-[420px] items-end justify-center overflow-hidden md:h-[85vh]"
+        >
+          <Image
+            src={panel.image!}
+            alt=""
+            fill
+            sizes="(max-width: 767px) 100vw, 50vw"
+            className="object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+          />
+          <span
+            aria-hidden
+            className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/60 via-black/5 to-transparent"
+          />
+          <div className="relative z-10 flex flex-col items-center gap-4 pb-[clamp(2rem,6vh,3.5rem)] text-center">
+            <h2 className="statement text-paper">{panel.title}</h2>
+            <span className="label inline-flex items-center bg-paper px-8 py-[0.9rem] text-ink transition-opacity group-hover:opacity-80">
+              Shop Here
+            </span>
+          </div>
+        </Link>
+      ))}
+    </section>
+  );
+}
