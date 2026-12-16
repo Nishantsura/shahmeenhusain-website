@@ -102,7 +102,7 @@
      Raleway — carries every word that isn't a headline: nav, body,
      buttons, labels, captions. Self-hosted via next/font (see
      app/layout.tsx), same as the rest of the app's fonts. */
-  --font-display: var(--font-carla), -apple-system, "Helvetica Neue", Arial, sans-serif;
+  --font-display: var(--font-raleway), Arial, sans-serif;
   --font-serif: var(--font-display);
   --font-body: var(--font-raleway), Arial, sans-serif;
 
@@ -116,10 +116,10 @@
      steps are fixed: body copy that grows with the viewport is a
      readability bug, not a feature. Sized down slightly from v1 to match
      the reference's quieter, smaller-scale editorial register. */
-  --text-mega: clamp(3rem, 7.5vw, 7rem);           /* panel headlines */
-  --text-display: clamp(2rem, 4vw, 4rem);          /* section headlines */
-  --text-title: clamp(1.5rem, 2.4vw, 2.5rem);      /* block titles */
-  --text-lead: clamp(1rem, 1.5vw, 1.375rem);       /* lead copy */
+  --text-mega: clamp(2.5rem, 6.5vw, 5.5rem);       /* display xl — hero / panel */
+  --text-display: clamp(2rem, 4.2vw, 3.25rem);     /* display l — section headlines */
+  --text-title: clamp(1.375rem, 2.2vw, 2rem);      /* title — block titles */
+  --text-lead: clamp(1rem, 1.4vw, 1.25rem);        /* lead copy */
   --text-body: 0.9375rem;                          /* running copy */
   --text-fine: 0.8125rem;                          /* captions, prices */
   --text-label: 0.75rem;                           /* every caps label */
@@ -133,7 +133,7 @@
      masthead rather than default browser spacing. */
   --tracking-label: 0.16em;      /* uppercase micro — labels, nav, buttons */
   --tracking-caps: 0.1em;        /* uppercase at reading size */
-  --tracking-display: -0.03em;   /* serif headlines — tight, negative */
+  --tracking-display: -0.02em;   /* display headlines — tight, negative */
 
   /* ---- 8. SPACE ----
      Two rhythm tokens, not one. `-section` is a real boundary: the last
@@ -354,23 +354,26 @@
      rather than the browser synthesising one. */
   .statement {
     font-family: var(--font-display);
-    font-weight: 400;
+    font-weight: 300;
     font-size: var(--text-display);
-    line-height: 1.1;
-    letter-spacing: var(--tracking-display);
+    line-height: 1.08;
+    letter-spacing: -0.015em;
     color: var(--color-ink);
   }
 
   .statement-mega {
+    font-weight: 200;
     font-size: var(--text-mega);
     /* Tracking is a ratio of the size, so the em value that opens up a
-       2rem headline blows a 7rem one apart. Close it at the top end. */
-    letter-spacing: -0.01em;
+       2rem headline blows a 5.5rem one apart. Close it at the top end. */
+    letter-spacing: -0.02em;
     line-height: 1;
   }
 
   .statement-tight {
+    font-weight: 400;
     font-size: var(--text-title);
+    letter-spacing: -0.01em;
   }
 
   /* Lead copy — the quiet sentence-case tagline that sits directly under
@@ -393,7 +396,7 @@
     font-family: var(--font-body);
     font-weight: 400;
     font-size: var(--text-body);
-    line-height: 1.85;
+    line-height: 1.8;
     color: var(--color-ink-soft);
   }
 
@@ -401,7 +404,7 @@
      form legends, image captions — one geometry for all of them. */
   .label {
     font-family: var(--font-body);
-    font-weight: 500;
+    font-weight: 600;
     font-size: var(--text-label);
     line-height: 1.1;
     letter-spacing: var(--tracking-label);
@@ -412,10 +415,10 @@
      something rather than asking to be clicked. */
   .eyebrow {
     font-family: var(--font-body);
-    font-weight: 400;
+    font-weight: 500;
     font-size: var(--text-label);
     line-height: 1.1;
-    letter-spacing: var(--tracking-label);
+    letter-spacing: 0.2em;
     text-transform: uppercase;
     color: var(--color-ink-mute);
   }
@@ -435,10 +438,10 @@
   .nav-link {
     position: relative;
     font-family: var(--font-body);
-    font-weight: 400;
+    font-weight: 500;
     font-size: 0.66rem;
     line-height: 1.1;
-    letter-spacing: 0.1em;
+    letter-spacing: 0.12em;
     text-transform: uppercase;
     white-space: nowrap;
   }
@@ -464,9 +467,9 @@
      is white over the video and needs no dark variant. */
   .hero-btn {
     font-family: var(--font-body);
-    font-weight: 500;
+    font-weight: 600;
     font-size: 0.68rem;
-    letter-spacing: 0.18em;
+    letter-spacing: 0.16em;
     text-transform: uppercase;
     border: 1px solid currentColor;
     padding: 0.85rem 2.25rem;

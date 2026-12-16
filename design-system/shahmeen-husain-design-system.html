@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Shahmeen Husain — Design System</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Raleway:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;1,300&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#ffffff; --paper-deep:#f5f5f5;
+    --ink:#000000; --ink-soft:#4d4d4d; --ink-mute:#999999;
+    --rule:rgba(0,0,0,.12); --panel:#000000; --umber:#0a0a0a; --error:#B3261E;
+    --gutter:48px;
+  }
+  *{box-sizing:border-box; -webkit-print-color-adjust:exact; print-color-adjust:exact;}
+  html{font-family:"Raleway",Arial,sans-serif; color:var(--ink); background:var(--paper);}
+  body{margin:0;}
+
+  /* ---------- print geometry ---------- */
+  @page{ size:A4; margin:0; }
+  .page{
+    position:relative;
+    width:210mm; min-height:297mm;
+    padding:26mm var(--gutter) 22mm;
+    background:var(--paper);
+    page-break-after:always;
+    overflow:hidden;
+  }
+  .page:last-child{page-break-after:auto;}
+  .page.dark{background:var(--panel); color:var(--paper);}
+
+  /* ---------- running header / footer ---------- */
+  .runhead{position:absolute; top:12mm; left:var(--gutter); right:var(--gutter);
+    display:flex; justify-content:space-between; align-items:center;
+    font-size:9px; letter-spacing:.22em; text-transform:uppercase; color:var(--ink-mute);}
+  .page.dark .runhead{color:#9a9a9a;}
+  .runfoot{position:absolute; bottom:12mm; left:var(--gutter); right:var(--gutter);
+    display:flex; justify-content:space-between; align-items:center;
+    font-size:9px; letter-spacing:.22em; text-transform:uppercase; color:var(--ink-mute);
+    border-top:1px solid var(--rule); padding-top:8px;}
+  .page.dark .runfoot{color:#9a9a9a; border-top-color:rgba(255,255,255,.16);}
+
+  /* ---------- type helpers ---------- */
+  .eyebrow{font-size:11px; font-weight:500; letter-spacing:.24em; text-transform:uppercase; color:var(--ink-mute); margin:0 0 14px;}
+  .sect-num{font-size:11px; font-weight:600; letter-spacing:.2em; color:var(--ink);}
+  h1,h2,h3,h4{margin:0; font-weight:300;}
+  .display-xl{font-weight:200; font-size:64px; line-height:1; letter-spacing:-.02em;}
+  .display-l{font-weight:300; font-size:40px; line-height:1.08; letter-spacing:-.015em;}
+  .title{font-weight:400; font-size:26px; line-height:1.15; letter-spacing:-.01em;}
+  .lead{font-weight:300; font-size:17px; line-height:1.55; color:var(--ink-soft); max-width:62ch;}
+  .copy{font-weight:400; font-size:13.5px; line-height:1.75; color:var(--ink-soft); max-width:70ch;}
+  .fine{font-weight:400; font-size:11px; line-height:1.5; color:var(--ink-mute);}
+  .label{font-weight:600; font-size:12px; letter-spacing:.16em; text-transform:uppercase;}
+  .page.dark .copy{color:#c9c9c9;} .page.dark .lead{color:#d6d6d6;} .page.dark .fine{color:#9a9a9a;}
+
+  .rule{height:1px; background:var(--ink); border:0; margin:0;}
+  .hair{height:1px; background:var(--rule); border:0; margin:0;}
+
+  /* ---------- cover ---------- */
+  .cover{display:flex; flex-direction:column; justify-content:space-between; min-height:297mm;}
+  .cover .wm{font-weight:200; letter-spacing:.42em; text-transform:uppercase; font-size:15px;}
+  .cover .big{font-weight:200; font-size:92px; line-height:.98; letter-spacing:-.03em; margin:0;}
+  .cover .big b{font-weight:500;}
+  .cover .meta{display:flex; gap:48px; font-size:11px; letter-spacing:.14em; text-transform:uppercase; color:var(--ink-mute);}
+  .cover .meta b{display:block; color:var(--ink); font-weight:600; margin-top:6px; letter-spacing:.14em;}
+
+  /* ---------- grids / tables ---------- */
+  table{width:100%; border-collapse:collapse; margin-top:8px;}
+  th{ text-align:left; font-size:9px; font-weight:600; letter-spacing:.18em; text-transform:uppercase;
+      color:var(--ink-mute); padding:0 10px 8px 0; border-bottom:1px solid var(--ink); vertical-align:bottom;}
+  td{ font-size:11.5px; padding:9px 10px 9px 0; border-bottom:1px solid var(--rule); vertical-align:middle; color:var(--ink-soft);}
+  td.k{color:var(--ink); font-weight:500;}
+  td.mono{font-variant-numeric:tabular-nums;}
+  .tnum{font-variant-numeric:tabular-nums;}
+
+  .two{display:grid; grid-template-columns:1fr 1fr; gap:34px;}
+  .three{display:grid; grid-template-columns:repeat(3,1fr); gap:20px;}
+
+  /* ---------- weight specimens ---------- */
+  .wrow{display:flex; align-items:baseline; justify-content:space-between; padding:13px 0; border-bottom:1px solid var(--rule);}
+  .wrow .spec{font-size:34px; line-height:1;}
+  .wrow .meta{font-size:10px; letter-spacing:.16em; text-transform:uppercase; color:var(--ink-mute);}
+  .w100{font-weight:100;} .w200{font-weight:200;} .w300{font-weight:300;} .w400{font-weight:400;}
+  .w500{font-weight:500;} .w600{font-weight:600;} .w700{font-weight:700;} .w800{font-weight:800;}
+
+  /* ---------- type specimens ---------- */
+  .spec-block{padding:16px 0; border-bottom:1px solid var(--rule);}
+  .spec-block .tag{font-size:9px; letter-spacing:.2em; text-transform:uppercase; color:var(--ink-mute); margin-bottom:10px; display:flex; gap:14px;}
+  .spec-block .tag b{color:var(--ink); font-weight:600; letter-spacing:.2em;}
+
+  /* ---------- color swatches ---------- */
+  .sw{border:1px solid var(--rule);}
+  .sw .chip{height:76px;}
+  .sw .cap{padding:9px 11px;}
+  .sw .cap .nm{font-size:11px; font-weight:600; letter-spacing:.04em;}
+  .sw .cap .hex{font-size:10px; color:var(--ink-mute); font-variant-numeric:tabular-nums; margin-top:2px; text-transform:uppercase; letter-spacing:.08em;}
+  .sw .cap .use{font-size:9.5px; color:var(--ink-mute); margin-top:5px; line-height:1.35;}
+
+  /* ---------- components ---------- */
+  .btn{display:inline-flex; align-items:center; justify-content:center; font-weight:600; font-size:12px; letter-spacing:.16em; text-transform:uppercase; border:0; cursor:default;}
+  .btn-primary{background:var(--ink); color:var(--paper); padding:14px 32px;}
+  .btn-outline{background:transparent; color:var(--ink); border:1px solid var(--ink); padding:13px 34px;}
+  .btn-outline-light{background:transparent; color:#fff; border:1px solid #fff; padding:13px 34px;}
+  .btn-ghost{background:transparent; color:var(--ink); padding:4px 0; border-bottom:1px solid var(--ink);}
+  .btn-disabled{background:var(--paper-deep); color:var(--ink-mute); padding:14px 32px;}
+  .navdemo{display:flex; gap:26px;}
+  .navitem{font-weight:500; font-size:11px; letter-spacing:.12em; text-transform:uppercase; padding-bottom:6px; position:relative;}
+  .navitem.active::after{content:""; position:absolute; left:0; bottom:0; height:1px; width:100%; background:var(--ink);}
+
+  .card{border:0;}
+  .card .img{aspect-ratio:3/4; background:linear-gradient(135deg,#e9e9e9,#d6d6d6); position:relative;}
+  .card .img .bdg{position:absolute; top:12px; left:12px; background:var(--ink); color:#fff; font-size:9px; font-weight:600; letter-spacing:.14em; text-transform:uppercase; padding:5px 9px;}
+  .card .nm{font-size:13px; font-weight:400; margin-top:12px; letter-spacing:-.01em;}
+  .card .pr{font-size:11px; font-weight:600; letter-spacing:.1em; margin-top:5px; color:var(--ink);}
+
+  .input{border:1px solid var(--rule); padding:13px 14px; font-size:13px; color:var(--ink-mute); background:var(--paper);}
+  .input.focus{border-color:var(--ink); color:var(--ink); box-shadow:0 0 0 1px var(--ink);}
+
+  .spec-list{list-style:none; margin:10px 0 0; padding:0;}
+  .spec-list li{display:flex; justify-content:space-between; font-size:10.5px; padding:6px 0; border-bottom:1px solid var(--rule); color:var(--ink-soft);}
+  .spec-list li b{color:var(--ink); font-weight:600;}
+
+  .note{background:var(--paper-deep); padding:16px 18px; font-size:11px; line-height:1.6; color:var(--ink-soft); margin-top:18px;}
+  .note b{color:var(--ink); font-weight:600;}
+
+  .scalebars{display:flex; align-items:flex-end; gap:10px; height:150px; margin-top:10px;}
+  .scalebars .bar{flex:1; background:var(--ink);}
+  .scalebars .bar span{display:block;}
+  .toc{columns:2; column-gap:40px; margin-top:24px;}
+  .toc .row{display:flex; justify-content:space-between; padding:11px 0; border-bottom:1px solid var(--rule); break-inside:avoid; font-size:12px;}
+  .toc .row .t{font-weight:500; color:var(--ink);}
+  .toc .row .n{color:var(--ink-mute); font-variant-numeric:tabular-nums;}
+</style>
+</head>
+<body>
+
+<!-- ============== 1. COVER ============== -->
+<section class="page cover">
+  <div class="wm">Shahmeen&nbsp;Husain</div>
+  <div>
+    <div class="eyebrow" style="margin-bottom:20px;">The Design System</div>
+    <h1 class="big">Raleway,<br><b>in full</b><br>register.</h1>
+    <p class="lead" style="margin-top:26px;">A single-typeface design language for a monochrome, editorial couture house — hierarchy built from weight, scale and space rather than a second face.</p>
+  </div>
+  <div class="meta">
+    <div>Version<b>3.0 · Raleway</b></div>
+    <div>Prepared<b>16 Dec 2026</b></div>
+    <div>Scope<b>Web · App Router</b></div>
+    <div>Mode<b>Light + Dark</b></div>
+  </div>
+</section>
+
+<!-- ============== 2. CONTENTS + PRINCIPLES ============== -->
+<section class="page">
+  <div class="runhead"><span>Shahmeen Husain — Design System</span><span>v3.0</span></div>
+  <p class="eyebrow">Overview</p>
+  <h2 class="display-l">One voice, many weights.</h2>
+  <p class="copy" style="margin-top:18px;">
+    This system retires the second display face (Carla Sans) and carries the entire site on
+    <b style="color:var(--ink);font-weight:600;">Raleway</b> alone. A single family keeps the brand coherent and loads lighter;
+    the editorial tension that two faces used to provide now comes from a disciplined weight range
+    (ExtraLight&nbsp;200 → Bold&nbsp;700), a tight negative-tracked display register, and a wide-tracked
+    uppercase label register. Everything is monochrome by design — the photography supplies the colour.
+  </p>
+
+  <div class="toc">
+    <div class="row"><span class="t">01 · Foundations — Typeface</span><span class="n">p.03</span></div>
+    <div class="row"><span class="t">02 · Type Scale &amp; Roles</span><span class="n">p.04</span></div>
+    <div class="row"><span class="t">03 · Type Across Breakpoints</span><span class="n">p.05</span></div>
+    <div class="row"><span class="t">04 · Specimens</span><span class="n">p.06</span></div>
+    <div class="row"><span class="t">05 · Colour — Light</span><span class="n">p.07</span></div>
+    <div class="row"><span class="t">06 · Colour — Dark</span><span class="n">p.08</span></div>
+    <div class="row"><span class="t">07 · Space, Grid &amp; Rhythm</span><span class="n">p.09</span></div>
+    <div class="row"><span class="t">08 · Components</span><span class="n">p.10</span></div>
+    <div class="row"><span class="t">09 · Motion &amp; Principles</span><span class="n">p.11</span></div>
+    <div class="row"><span class="t">10 · Tokens — Quick Reference</span><span class="n">p.12</span></div>
+  </div>
+
+  <div class="note">
+    <b>Governing rule.</b> No component invents its own value. Every size, weight, colour, space and
+    duration below is a token; a screen is “on-system” only when it spends these tokens and nothing else.
+  </div>
+  <div class="runfoot"><span>Foundations</span><span>02</span></div>
+</section>
+
+<!-- ============== 3. TYPEFACE ============== -->
+<section class="page">
+  <div class="runhead"><span>01 — Foundations · Typeface</span><span>Raleway</span></div>
+  <p class="eyebrow">01 — Foundations</p>
+  <h2 class="display-l">Raleway</h2>
+  <p class="copy" style="margin-top:14px;">
+    A refined geometric sans with elegant high-contrast capitals — at home in luxury fashion. Self-hosted
+    via <span class="tnum">next/font</span>. Six weights are loaded for the web; the heavier extremes (100/800)
+    are specimen-only and not used in product.
+  </p>
+
+  <div style="margin-top:22px;">
+    <div class="wrow"><span class="spec w200">Shahmeen Husain</span><span class="meta">200 · ExtraLight · display</span></div>
+    <div class="wrow"><span class="spec w300">Shahmeen Husain</span><span class="meta">300 · Light · headings / lead</span></div>
+    <div class="wrow"><span class="spec w400">Shahmeen Husain</span><span class="meta">400 · Regular · body / titles</span></div>
+    <div class="wrow"><span class="spec w500">Shahmeen Husain</span><span class="meta">500 · Medium · nav / eyebrow</span></div>
+    <div class="wrow"><span class="spec w600">Shahmeen Husain</span><span class="meta">600 · SemiBold · labels / buttons</span></div>
+    <div class="wrow"><span class="spec w700">Shahmeen Husain</span><span class="meta">700 · Bold · rare emphasis</span></div>
+  </div>
+
+  <div class="two" style="margin-top:26px;">
+    <div>
+      <p class="label" style="font-size:10px;color:var(--ink-mute);">Uppercase register</p>
+      <p style="font-weight:600;font-size:16px;letter-spacing:.16em;text-transform:uppercase;margin-top:8px;">Hand embroidery · made to order</p>
+      <p class="fine" style="margin-top:8px;">Wide tracking + SemiBold. Used for nav, labels, prices, buttons.</p>
+    </div>
+    <div>
+      <p class="label" style="font-size:10px;color:var(--ink-mute);">Display register</p>
+      <p style="font-weight:200;font-size:30px;letter-spacing:-.02em;margin-top:4px;line-height:1;">A timeless romance</p>
+      <p class="fine" style="margin-top:10px;">ExtraLight + negative tracking. Used for hero and section headlines.</p>
+    </div>
+  </div>
+  <div class="runfoot"><span>Typeface</span><span>03</span></div>
+</section>
+
+<!-- ============== 4. TYPE SCALE & ROLES ============== -->
+<section class="page">
+  <div class="runhead"><span>02 — Type Scale &amp; Roles</span><span>9 roles</span></div>
+  <p class="eyebrow">02 — Type Scale</p>
+  <h2 class="display-l">Roles, not sizes.</h2>
+  <p class="copy" style="margin-top:12px;">Nine roles set every word on the site. A component reaches for a role — never a raw size.</p>
+
+  <table>
+    <thead>
+      <tr><th style="width:17%">Role</th><th>Weight</th><th>Size</th><th>Line-height</th><th>Tracking</th><th>Case</th><th style="width:26%">Where</th></tr>
+    </thead>
+    <tbody>
+      <tr><td class="k">Display XL</td><td>200 ExtraLight</td><td class="mono">clamp(2.5–5.5rem)</td><td>1.0</td><td class="mono">−0.02em</td><td>As content</td><td>Hero / panel headlines</td></tr>
+      <tr><td class="k">Display L</td><td>300 Light</td><td class="mono">clamp(2–3.25rem)</td><td>1.08</td><td class="mono">−0.015em</td><td>As content</td><td>Section headlines</td></tr>
+      <tr><td class="k">Title</td><td>400 Regular</td><td class="mono">clamp(1.375–2rem)</td><td>1.15</td><td class="mono">−0.01em</td><td>As content</td><td>Block / card titles</td></tr>
+      <tr><td class="k">Lead</td><td>300 Light</td><td class="mono">clamp(1–1.25rem)</td><td>1.55</td><td class="mono">0</td><td>Sentence</td><td>Tagline under heading</td></tr>
+      <tr><td class="k">Body</td><td>400 Regular</td><td class="mono">0.9375rem · 15px</td><td>1.8</td><td class="mono">0</td><td>Sentence</td><td>Running copy</td></tr>
+      <tr><td class="k">Fine</td><td>400 Regular</td><td class="mono">0.8125rem · 13px</td><td>1.5</td><td class="mono">0</td><td>Sentence</td><td>Captions, meta</td></tr>
+      <tr><td class="k">Label</td><td>600 SemiBold</td><td class="mono">0.75rem · 12px</td><td>1.1</td><td class="mono">0.16em</td><td>UPPER</td><td>Buttons, prices, badges</td></tr>
+      <tr><td class="k">Eyebrow</td><td>500 Medium</td><td class="mono">0.72rem · 11.5px</td><td>1.1</td><td class="mono">0.20em</td><td>UPPER</td><td>Kicker over headings</td></tr>
+      <tr><td class="k">Nav</td><td>500 Medium</td><td class="mono">0.66rem · 10.5px</td><td>1.1</td><td class="mono">0.12em</td><td>UPPER</td><td>Navigation bar</td></tr>
+    </tbody>
+  </table>
+
+  <div class="note">
+    <b>Why weight carries the hierarchy.</b> With one family, contrast must come from weight + size + case.
+    Display sits at 200–400 with negative tracking (reads as an edited masthead); labels sit at 500–600
+    with wide positive tracking (reads as couture signage). The two registers never meet in the middle,
+    so the page always has a clear top and bottom to its voice.
+  </div>
+  <div class="runfoot"><span>Type Scale &amp; Roles</span><span>04</span></div>
+</section>
+
+<!-- ============== 5. BREAKPOINTS ============== -->
+<section class="page">
+  <div class="runhead"><span>03 — Type Across Breakpoints</span><span>375 / 768 / 1024 / 1440</span></div>
+  <p class="eyebrow">03 — Responsive</p>
+  <h2 class="display-l">Every size, at every width.</h2>
+  <p class="copy" style="margin-top:12px;">
+    Display roles are fluid (<span class="tnum">clamp()</span>) and capped; text roles are fixed — body copy that
+    grows with the viewport is a readability bug. Computed pixel values at the four review widths:
+  </p>
+
+  <table>
+    <thead>
+      <tr><th style="width:20%">Role</th><th>Formula</th>
+        <th class="tnum">375 · phone</th><th class="tnum">768 · tablet</th><th class="tnum">1024 · laptop</th><th class="tnum">1440 · desktop</th></tr>
+    </thead>
+    <tbody>
+      <tr><td class="k">Display XL</td><td class="mono">clamp(40px, 6.5vw, 88px)</td><td class="mono">40</td><td class="mono">50</td><td class="mono">67</td><td class="mono">88</td></tr>
+      <tr><td class="k">Display L</td><td class="mono">clamp(32px, 4.2vw, 52px)</td><td class="mono">32</td><td class="mono">32</td><td class="mono">43</td><td class="mono">52</td></tr>
+      <tr><td class="k">Title</td><td class="mono">clamp(22px, 2.2vw, 32px)</td><td class="mono">22</td><td class="mono">22</td><td class="mono">23</td><td class="mono">32</td></tr>
+      <tr><td class="k">Lead</td><td class="mono">clamp(16px, 1.4vw, 20px)</td><td class="mono">16</td><td class="mono">16</td><td class="mono">16</td><td class="mono">20</td></tr>
+      <tr><td class="k">Body</td><td class="mono">15px (fixed)</td><td class="mono">15</td><td class="mono">15</td><td class="mono">15</td><td class="mono">15</td></tr>
+      <tr><td class="k">Fine</td><td class="mono">13px (fixed)</td><td class="mono">13</td><td class="mono">13</td><td class="mono">13</td><td class="mono">13</td></tr>
+      <tr><td class="k">Label</td><td class="mono">12px (fixed)</td><td class="mono">12</td><td class="mono">12</td><td class="mono">12</td><td class="mono">12</td></tr>
+      <tr><td class="k">Eyebrow</td><td class="mono">11.5px (fixed)</td><td class="mono">11.5</td><td class="mono">11.5</td><td class="mono">11.5</td><td class="mono">11.5</td></tr>
+      <tr><td class="k">Nav</td><td class="mono">10.5px (fixed)</td><td class="mono">10.5</td><td class="mono">10.5</td><td class="mono">10.5</td><td class="mono">10.5</td></tr>
+    </tbody>
+  </table>
+
+  <p class="eyebrow" style="margin-top:26px;">Breakpoints</p>
+  <table>
+    <thead><tr><th>Token</th><th>Width</th><th>Tier</th><th>Notes</th></tr></thead>
+    <tbody>
+      <tr><td class="k">(base)</td><td class="mono">&lt; 640px</td><td>Phone</td><td>Mobile-first; unprefixed styles</td></tr>
+      <tr><td class="k">sm</td><td class="mono">640px</td><td>Large phone</td><td>Region + theme return to bar</td></tr>
+      <tr><td class="k">md</td><td class="mono">768px</td><td>Tablet</td><td>Gutter widens 20 → 35px</td></tr>
+      <tr><td class="k">lg</td><td class="mono">1024px</td><td>Laptop</td><td>Two-column splits engage</td></tr>
+      <tr><td class="k">xl</td><td class="mono">1280px</td><td>Desktop</td><td>Full nav bar appears</td></tr>
+      <tr><td class="k">2xl</td><td class="mono">off</td><td>—</td><td>Capped at 1400px container</td></tr>
+    </tbody>
+  </table>
+  <div class="runfoot"><span>Type Across Breakpoints</span><span>05</span></div>
+</section>
+
+<!-- ============== 6. SPECIMENS ============== -->
+<section class="page">
+  <div class="runhead"><span>04 — Specimens</span><span>Live type</span></div>
+  <p class="eyebrow">04 — Specimens</p>
+
+  <div class="spec-block">
+    <div class="tag"><b>Display XL</b><span>200 / −0.02em / 1.0</span></div>
+    <div style="font-weight:200;font-size:56px;line-height:1;letter-spacing:-.02em;">The day everything changes</div>
+  </div>
+  <div class="spec-block">
+    <div class="tag"><b>Display L</b><span>300 / −0.015em / 1.08</span></div>
+    <div style="font-weight:300;font-size:38px;line-height:1.08;letter-spacing:-.015em;">The Chikankari Edit</div>
+  </div>
+  <div class="spec-block">
+    <div class="tag"><b>Title</b><span>400 / −0.01em / 1.15</span></div>
+    <div style="font-weight:400;font-size:25px;line-height:1.15;letter-spacing:-.01em;">Maroon Chikankari Pleated Lehenga Set</div>
+  </div>
+  <div class="spec-block">
+    <div class="tag"><b>Lead</b><span>300 / 1.55</span></div>
+    <div style="font-weight:300;font-size:17px;line-height:1.55;color:var(--ink-soft);max-width:60ch;">Handcrafted lehengas and ensembles — zardozi, dabka and thread work laid entirely by hand.</div>
+  </div>
+  <div class="spec-block">
+    <div class="tag"><b>Body</b><span>400 / 1.8</span></div>
+    <div style="font-weight:400;font-size:15px;line-height:1.8;color:var(--ink-soft);max-width:68ch;">Each piece is made to order in a single atelier, worked on one block so the fit holds true across the collection. Measurements travel with the order from cart to confirmation, and the workroom reads the order rather than the page.</div>
+  </div>
+  <div class="spec-block">
+    <div class="tag"><b>Label · Eyebrow · Nav</b><span>600 / 500</span></div>
+    <div style="display:flex;gap:34px;align-items:baseline;flex-wrap:wrap;margin-top:4px;">
+      <span style="font-weight:600;font-size:12px;letter-spacing:.16em;text-transform:uppercase;">Shop Here</span>
+      <span style="font-weight:500;font-size:11.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--ink-mute);">Our Design Stories</span>
+      <span style="font-weight:500;font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;">New Arrivals</span>
+      <span style="font-weight:600;font-size:12px;letter-spacing:.1em;">₹34,858</span>
+    </div>
+  </div>
+  <div class="runfoot"><span>Specimens</span><span>06</span></div>
+</section>
+
+<!-- ============== 7. COLOUR LIGHT ============== -->
+<section class="page">
+  <div class="runhead"><span>05 — Colour · Light</span><span>Monochrome</span></div>
+  <p class="eyebrow">05 — Colour</p>
+  <h2 class="display-l">Monochrome, on purpose.</h2>
+  <p class="copy" style="margin-top:12px;">Zero decorative colour. Contrast descends through three inks; the product photography carries every hue. One red exists only for form errors.</p>
+
+  <p class="eyebrow" style="margin-top:22px;">Ground &amp; Ink — Light mode</p>
+  <div class="three" style="margin-top:4px;">
+    <div class="sw"><div class="chip" style="background:#ffffff;border-bottom:1px solid var(--rule);"></div><div class="cap"><div class="nm">paper</div><div class="hex">#FFFFFF</div><div class="use">Page ground</div></div></div>
+    <div class="sw"><div class="chip" style="background:#f5f5f5;"></div><div class="cap"><div class="nm">paper-deep</div><div class="hex">#F5F5F5</div><div class="use">Recessed bands, cards</div></div></div>
+    <div class="sw"><div class="chip" style="background:#000000;"></div><div class="cap"><div class="nm">ink</div><div class="hex">#000000</div><div class="use">Primary text, fills</div></div></div>
+    <div class="sw"><div class="chip" style="background:#4d4d4d;"></div><div class="cap"><div class="nm">ink-soft</div><div class="hex">#4D4D4D</div><div class="use">Secondary copy</div></div></div>
+    <div class="sw"><div class="chip" style="background:#999999;"></div><div class="cap"><div class="nm">ink-mute</div><div class="hex">#999999</div><div class="use">Captions, meta, eyebrow</div></div></div>
+    <div class="sw"><div class="chip" style="background:repeating-linear-gradient(45deg,#fff,#fff 6px,#e3e3e3 6px,#e3e3e3 7px);"></div><div class="cap"><div class="nm">rule</div><div class="hex">rgba(0,0,0,.12)</div><div class="use">Hairlines, dividers</div></div></div>
+  </div>
+
+  <p class="eyebrow" style="margin-top:26px;">Dark grounds &amp; utility</p>
+  <div class="three" style="margin-top:4px;">
+    <div class="sw"><div class="chip" style="background:#000000;"></div><div class="cap"><div class="nm">panel</div><div class="hex">#000000</div><div class="use">Inverted surfaces — cart, footer</div></div></div>
+    <div class="sw"><div class="chip" style="background:#0a0a0a;"></div><div class="cap"><div class="nm">umber</div><div class="hex">#0A0A0A</div><div class="use">Scrim under photography</div></div></div>
+    <div class="sw"><div class="chip" style="background:#B3261E;"></div><div class="cap"><div class="nm">error</div><div class="hex">#B3261E</div><div class="use">Form validation only — never decorative</div></div></div>
+  </div>
+
+  <div class="note">
+    <b>States without colour.</b> Hover, active and selected are expressed by an ink-mute → ink shift, an opacity
+    drop to 0.8, a growing hairline underline, or an invert — never by introducing a hue.
+  </div>
+  <div class="runfoot"><span>Colour — Light</span><span>07</span></div>
+</section>
+
+<!-- ============== 8. COLOUR DARK ============== -->
+<section class="page dark">
+  <div class="runhead"><span>06 — Colour · Dark</span><span>Symmetric inversion</span></div>
+  <p class="eyebrow" style="color:#9a9a9a;">06 — Colour</p>
+  <h2 class="display-l" style="color:#fff;">The same system, inverted.</h2>
+  <p class="copy" style="margin-top:12px;color:#c9c9c9;">
+    The header’s light-mode toggle adds <span class="tnum">.dark</span> to the root, re-declaring the source
+    variables only. No component changes — every element already spends the tokens. The swap is symmetric:
+    the page ground goes near-black and inverted panels go light.
+  </p>
+
+  <p class="eyebrow" style="margin-top:22px;color:#9a9a9a;">Ground &amp; Ink — Dark mode</p>
+  <div class="three" style="margin-top:4px;">
+    <div class="sw" style="border-color:rgba(255,255,255,.16);"><div class="chip" style="background:#0b0b0b;"></div><div class="cap"><div class="nm" style="color:#fff;">paper</div><div class="hex">#0B0B0B</div><div class="use">Page ground</div></div></div>
+    <div class="sw" style="border-color:rgba(255,255,255,.16);"><div class="chip" style="background:#161616;"></div><div class="cap"><div class="nm" style="color:#fff;">paper-deep</div><div class="hex">#161616</div><div class="use">Recessed bands, cards</div></div></div>
+    <div class="sw" style="border-color:rgba(255,255,255,.16);"><div class="chip" style="background:#f5f5f5;"></div><div class="cap"><div class="nm" style="color:#fff;">ink</div><div class="hex">#F5F5F5</div><div class="use">Primary text, fills</div></div></div>
+    <div class="sw" style="border-color:rgba(255,255,255,.16);"><div class="chip" style="background:#b5b5b5;"></div><div class="cap"><div class="nm" style="color:#fff;">ink-soft</div><div class="hex">#B5B5B5</div><div class="use">Secondary copy</div></div></div>
+    <div class="sw" style="border-color:rgba(255,255,255,.16);"><div class="chip" style="background:#7a7a7a;"></div><div class="cap"><div class="nm" style="color:#fff;">ink-mute</div><div class="hex">#7A7A7A</div><div class="use">Captions, meta</div></div></div>
+    <div class="sw" style="border-color:rgba(255,255,255,.16);"><div class="chip" style="background:repeating-linear-gradient(45deg,#0b0b0b,#0b0b0b 6px,#2a2a2a 6px,#2a2a2a 7px);"></div><div class="cap"><div class="nm" style="color:#fff;">rule</div><div class="hex">rgba(255,255,255,.14)</div><div class="use">Hairlines, dividers</div></div></div>
+  </div>
+
+  <div class="note" style="background:#161616;color:#c9c9c9;margin-top:26px;">
+    <b style="color:#fff;">Contrast held.</b> ink on paper clears 15:1 in both modes; ink-soft on paper clears ~7:1 (AA for body);
+    ink-mute is reserved for ≥14px meta where it clears ~3:1. Buttons keep full ink/paper contrast in both modes.
+  </div>
+  <div class="runfoot" style="color:#9a9a9a;border-top-color:rgba(255,255,255,.16);"><span>Colour — Dark</span><span>08</span></div>
+</section>
+
+<!-- ============== 9. SPACE / GRID ============== -->
+<section class="page">
+  <div class="runhead"><span>07 — Space, Grid &amp; Rhythm</span><span>8-based</span></div>
+  <p class="eyebrow">07 — Space &amp; Grid</p>
+  <h2 class="display-l">Rhythm &amp; measure.</h2>
+
+  <div class="two" style="margin-top:20px;">
+    <div>
+      <p class="eyebrow">Spacing scale</p>
+      <table>
+        <thead><tr><th>Token</th><th>Value</th><th>Use</th></tr></thead>
+        <tbody>
+          <tr><td class="k">space-section</td><td class="mono">clamp(44–88px)</td><td>Major boundary</td></tr>
+          <tr><td class="k">space-section-sm</td><td class="mono">clamp(24–48px)</td><td>Touching sections</td></tr>
+          <tr><td class="k">space-page</td><td class="mono">clamp(90–200px)</td><td>Interior pages</td></tr>
+          <tr><td class="k">gutter</td><td class="mono">20 → 35px</td><td>Edge inset (md+)</td></tr>
+          <tr><td class="k">header</td><td class="mono">60px</td><td>Bar height</td></tr>
+          <tr><td class="k">container-max</td><td class="mono">1400px</td><td>Max measure</td></tr>
+        </tbody>
+      </table>
+      <p class="eyebrow" style="margin-top:22px;">Radius &amp; form</p>
+      <ul class="spec-list">
+        <li><span>Corner radius</span><b>0px — square, everywhere</b></li>
+        <li><span>Borders</span><b>1px, colour = rule</b></li>
+        <li><span>Layout</span><b>Edge-to-edge, one gutter</b></li>
+      </ul>
+    </div>
+    <div>
+      <p class="eyebrow">Section rhythm</p>
+      <div class="scalebars">
+        <div class="bar" style="height:30%;"></div>
+        <div class="bar" style="height:46%;"></div>
+        <div class="bar" style="height:62%;"></div>
+        <div class="bar" style="height:84%;"></div>
+        <div class="bar" style="height:100%;"></div>
+      </div>
+      <p class="fine" style="margin-top:8px;">section-sm → section, fluid phone → desktop.</p>
+
+      <p class="eyebrow" style="margin-top:24px;">Grid</p>
+      <p class="copy" style="font-size:12.5px;">
+        No centred container on marketing sections — each runs full width, inset by one flat gutter; that edge-to-edge
+        measure is what reads as editorial. Interior pages (contact, story) use a centred, narrower column with the
+        wider <span class="tnum">space-page</span> rhythm. Product and card rails are 1 → 2 → 3 → 4 columns across the tiers.
+      </p>
+    </div>
+  </div>
+  <div class="runfoot"><span>Space, Grid &amp; Rhythm</span><span>09</span></div>
+</section>
+
+<!-- ============== 10. COMPONENTS ============== -->
+<section class="page">
+  <div class="runhead"><span>08 — Components</span><span>Specs</span></div>
+  <p class="eyebrow">08 — Components</p>
+  <h2 class="display-l">Built from the tokens.</h2>
+
+  <div class="two" style="margin-top:22px;align-items:start;">
+    <div>
+      <p class="eyebrow">Buttons</p>
+      <div style="display:flex;flex-direction:column;gap:14px;margin-top:6px;">
+        <div><span class="btn btn-primary">Shop Here</span><span class="fine" style="margin-left:14px;">Primary — ink / paper</span></div>
+        <div><span class="btn btn-outline">Shop Here</span><span class="fine" style="margin-left:14px;">Outline — hover inverts</span></div>
+        <div style="background:#000;padding:16px;display:inline-block;"><span class="btn btn-outline-light">Shop Here</span></div>
+        <div style="margin-top:2px;"><span class="btn btn-ghost">View all</span><span class="fine" style="margin-left:14px;">Ghost / link</span></div>
+        <div><span class="btn btn-disabled">Sold out</span><span class="fine" style="margin-left:14px;">Disabled</span></div>
+      </div>
+      <ul class="spec-list" style="margin-top:16px;">
+        <li><span>Type</span><b>Label · 600 · 12px · .16em</b></li>
+        <li><span>Padding</span><b>14px 32px (filled)</b></li>
+        <li><span>Radius</span><b>0</b></li>
+        <li><span>Hover</span><b>opacity .8 / invert</b></li>
+      </ul>
+
+      <p class="eyebrow" style="margin-top:22px;">Navigation</p>
+      <div class="navdemo" style="margin-top:8px;">
+        <span class="navitem active">New Arrivals</span>
+        <span class="navitem">Women</span>
+        <span class="navitem">Bestsellers</span>
+      </div>
+      <p class="fine" style="margin-top:10px;">Nav · 500 · 10.5px · .12em. Hover/active = hairline grows from the left.</p>
+    </div>
+
+    <div>
+      <p class="eyebrow">Product card</p>
+      <div class="card" style="max-width:190px;margin-top:6px;">
+        <div class="img"><span class="bdg">New</span></div>
+        <div class="nm">Violet Sharara Set</div>
+        <div class="pr">₹34,858</div>
+      </div>
+      <ul class="spec-list" style="margin-top:14px;">
+        <li><span>Image</span><b>3 : 4, cover, hover scale 1.05</b></li>
+        <li><span>Title</span><b>Title / 400 / 13–14px</b></li>
+        <li><span>Price</span><b>Label / 600 / .1em</b></li>
+        <li><span>Badge</span><b>ink fill, 9px caps</b></li>
+      </ul>
+
+      <p class="eyebrow" style="margin-top:22px;">Eyebrow + heading</p>
+      <div style="margin-top:6px;">
+        <div style="font-weight:500;font-size:11.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--ink-mute);">Our Design Stories</div>
+        <div style="font-weight:300;font-size:30px;letter-spacing:-.015em;margin-top:8px;line-height:1.05;">Signature pairings</div>
+      </div>
+
+      <p class="eyebrow" style="margin-top:22px;">Input</p>
+      <div style="display:flex;flex-direction:column;gap:10px;margin-top:6px;">
+        <div class="input">Your email</div>
+        <div class="input focus">name@example.com</div>
+      </div>
+      <p class="fine" style="margin-top:8px;">1px rule → ink + 1px ring on focus. Error state uses the error token + helper text.</p>
+    </div>
+  </div>
+  <div class="runfoot"><span>Components</span><span>10</span></div>
+</section>
+
+<!-- ============== 11. MOTION & PRINCIPLES ============== -->
+<section class="page">
+  <div class="runhead"><span>09 — Motion &amp; Principles</span><span></span></div>
+  <p class="eyebrow">09 — Motion</p>
+  <h2 class="display-l">Quiet, expo-eased.</h2>
+
+  <div class="two" style="margin-top:20px;">
+    <div>
+      <p class="eyebrow">Easing &amp; duration</p>
+      <ul class="spec-list">
+        <li><span>ease-out-expo</span><b>cubic-bezier(.16,1,.3,1)</b></li>
+        <li><span>ease-in-out-quint</span><b>cubic-bezier(.83,0,.17,1)</b></li>
+        <li><span>Micro (hover, underline)</span><b>300–450ms</b></li>
+        <li><span>Image / reveal</span><b>600–700ms</b></li>
+        <li><span>Reduced motion</span><b>Honoured — video holds poster</b></li>
+      </ul>
+    </div>
+    <div>
+      <p class="eyebrow">Smooth scroll</p>
+      <p class="copy" style="font-size:12.5px;">
+        Lenis drives the scroll. <b style="color:var(--ink);font-weight:600;">Never</b> set
+        <span class="tnum">scroll-behavior:smooth</span> on <span class="tnum">html</span> — it fights Lenis every frame.
+        Reveals clip an inner element, never the observed one. Parallax measures its wrapper, not the layer it transforms.
+      </p>
+    </div>
+  </div>
+
+  <p class="eyebrow" style="margin-top:28px;">Principles</p>
+  <div class="two" style="margin-top:4px;">
+    <ul class="spec-list">
+      <li><b>One family.</b><span>Raleway only</span></li>
+      <li><b>Weight is hierarchy.</b><span>200 → 600</span></li>
+      <li><b>Monochrome.</b><span>Photos carry colour</span></li>
+    </ul>
+    <ul class="spec-list">
+      <li><b>Square corners.</b><span>radius 0</span></li>
+      <li><b>Edge-to-edge.</b><span>editorial measure</span></li>
+      <li><b>Tokens only.</b><span>no local values</span></li>
+    </ul>
+  </div>
+  <div class="runfoot"><span>Motion &amp; Principles</span><span>11</span></div>
+</section>
+
+<!-- ============== 12. TOKEN REFERENCE ============== -->
+<section class="page">
+  <div class="runhead"><span>10 — Tokens · Quick Reference</span><span>globals.css</span></div>
+  <p class="eyebrow">10 — Tokens</p>
+  <h2 class="display-l">Quick reference.</h2>
+  <p class="copy" style="margin-top:10px;">The values below map one-to-one to CSS custom properties in <span class="tnum">app/globals.css</span>.</p>
+
+  <div class="two" style="margin-top:14px;align-items:start;">
+    <div>
+      <p class="eyebrow">Type</p>
+      <ul class="spec-list">
+        <li><span>--font-body</span><b>Raleway</b></li>
+        <li><span>--text-mega</span><b>clamp(2.5,6.5vw,5.5rem)</b></li>
+        <li><span>--text-display</span><b>clamp(2,4.2vw,3.25rem)</b></li>
+        <li><span>--text-title</span><b>clamp(1.375,2.2vw,2rem)</b></li>
+        <li><span>--text-lead</span><b>clamp(1,1.4vw,1.25rem)</b></li>
+        <li><span>--text-body</span><b>0.9375rem</b></li>
+        <li><span>--text-fine</span><b>0.8125rem</b></li>
+        <li><span>--text-label</span><b>0.75rem</b></li>
+        <li><span>--tracking-label</span><b>0.16em</b></li>
+        <li><span>--tracking-display</span><b>−0.02em</b></li>
+      </ul>
+    </div>
+    <div>
+      <p class="eyebrow">Colour &amp; space</p>
+      <ul class="spec-list">
+        <li><span>--color-paper</span><b>#FFFFFF</b></li>
+        <li><span>--color-ink</span><b>#000000</b></li>
+        <li><span>--color-ink-soft</span><b>#4D4D4D</b></li>
+        <li><span>--color-ink-mute</span><b>#999999</b></li>
+        <li><span>--color-rule</span><b>rgba(0,0,0,.12)</b></li>
+        <li><span>--space-section</span><b>clamp(2.75,5.5vw,5.5rem)</b></li>
+        <li><span>--spacing-gutter</span><b>35px</b></li>
+        <li><span>--container-max</span><b>1400px</b></li>
+        <li><span>--radius</span><b>0</b></li>
+        <li><span>--ease-out-expo</span><b>(.16,1,.3,1)</b></li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="note" style="margin-top:26px;">
+    <b>Weights to load</b> (<span class="tnum">next/font/google</span>): Raleway 200, 300, 400, 500, 600, 700.
+    Carla Sans and <span class="tnum">--font-display / --font-serif</span> are retired; the heading element
+    default and <span class="tnum">.statement</span> role rebind to Raleway.
+  </div>
+
+  <div style="position:absolute;bottom:26mm;left:var(--gutter);right:var(--gutter);display:flex;justify-content:space-between;align-items:flex-end;">
+    <div style="font-weight:200;letter-spacing:.4em;text-transform:uppercase;font-size:12px;">Shahmeen&nbsp;Husain</div>
+    <div class="fine">Design System · v3.0 · 16 Dec 2026</div>
+  </div>
+  <div class="runfoot"><span>Tokens — Quick Reference</span><span>12</span></div>
+</section>
+
+</body>
+</html>

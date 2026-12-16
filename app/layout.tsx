@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { Raleway } from "next/font/google";
-import localFont from "next/font/local";
 import "./globals.css";
 
 import { CartProvider } from "@/components/commerce/cart-provider";
@@ -12,32 +11,18 @@ import { getMenu } from "@/lib/shopify";
 import { Preloader } from "@/components/motion/preloader";
 import { SmoothScroll } from "@/components/motion/smooth-scroll";
 
-/* Two faces. See the design-system block at the top of globals.css.
+/* One face. See the design-system block at the top of globals.css.
 
-   Carla Sans is the display face (headings, hero statements) — supplied
-   as .ttf files (not a Google/next-of-the-shelf font), self-hosted via
-   next/font/local from public/fonts/carla-sans/. Four weights: Light for
-   the largest cuts, Regular for section headlines, Semibold/Bold where a
-   title needs more body.
-
-   Raleway carries every other word on the site (nav, body, labels,
-   buttons) and *is* on Google Fonts, so it's self-hosted via next/font
-   like the rest of the app. */
-const carlaSans = localFont({
-  variable: "--font-carla",
-  display: "swap",
-  src: [
-    { path: "../public/fonts/carla-sans/CarlaSans-Light.ttf", weight: "300", style: "normal" },
-    { path: "../public/fonts/carla-sans/CarlaSans-Regular.ttf", weight: "400", style: "normal" },
-    { path: "../public/fonts/carla-sans/CarlaSans-Semibold.ttf", weight: "600", style: "normal" },
-    { path: "../public/fonts/carla-sans/CarlaSans-Bold.ttf", weight: "700", style: "normal" },
-  ],
-});
-
+   Raleway carries the entire site — display headings through body, nav,
+   labels and buttons. A single family keeps the brand coherent and loads
+   lighter; hierarchy comes from weight (ExtraLight 200 → Bold 700), size
+   and case, not a second typeface. Self-hosted via next/font. The former
+   display face (Carla Sans) is retired; --font-display / --font-serif in
+   globals.css now resolve to Raleway. */
 const raleway = Raleway({
   variable: "--font-raleway",
   subsets: ["latin"],
-  weight: ["300", "400", "500", "600"],
+  weight: ["200", "300", "400", "500", "600", "700"],
   display: "swap",
 });
 
@@ -66,7 +51,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${carlaSans.variable} ${raleway.variable} h-full`}
+      className={`${raleway.variable} h-full`}
       /* The pre-paint theme script sets `dark` on <html> before hydration,
          so the client class list intentionally differs from the server's —
          scope the mismatch warning to this element (the next-themes pattern). */
