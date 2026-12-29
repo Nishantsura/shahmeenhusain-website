@@ -26,12 +26,38 @@ Idempotent: a handle that already exists in the store is skipped, so a
 failed run can simply be run again.
 """
 
-import argparse, json, os, re, sys, time, urllib.error, urllib.request
+import argparse, json, os, re, sys, time, urllib.error, urllib.parse, urllib.request
 
 STORE = os.environ.get("SHOPIFY_STORE_DOMAIN", "iz3xtm-5x.myshopify.com")
 VER = os.environ.get("SHOPIFY_API_VERSION", "2024-10")
-TOKEN = os.environ.get("SHOPIFY_ADMIN_TOKEN")
 ENDPOINT = f"https://{STORE}/admin/api/{VER}/graphql.json"
+
+
+def mint_token():
+    """Shopify closed admin-created custom apps on 1 Jan 2026, so there is
+    no `shpat_` token to paste any more. An app built in the Dev Dashboard
+    mints its own, and the token only lasts 24 hours — hence minting one
+    per run from the client id and secret rather than storing it."""
+    cid = os.environ.get("SHOPIFY_CLIENT_ID")
+    secret = os.environ.get("SHOPIFY_CLIENT_SECRET")
+    if not (cid and secret):
+        return None
+    body = urllib.parse.urlencode({
+        "client_id": cid,
+        "client_secret": secret,
+        "grant_type": "client_credentials",
+    }).encode()
+    req = urllib.request.Request(
+        f"https://{STORE}/admin/oauth/access_token", data=body,
+        headers={"Content-Type": "application/x-www-form-urlencoded"})
+    with urllib.request.urlopen(req, timeout=60) as r:
+        d = json.loads(r.read().decode())
+    print(f"minted a token, valid {d.get('expires_in', '?')}s")
+    return d["access_token"]
+
+
+# A pasted token still works for a legacy app made before 2026.
+TOKEN = os.environ.get("SHOPIFY_ADMIN_TOKEN")
 
 SCRATCH = "/private/tmp/claude-501/s/592455875824/scratchpad"
 OLD_JSON = f"{SCRATCH}/old-catalogue.json"
@@ -275,8 +301,12 @@ def main():
     ap.add_argument("--limit", type=int, default=0)
     a = ap.parse_args()
 
+    global TOKEN
     if not a.dry_run and not TOKEN:
-        sys.exit("SHOPIFY_ADMIN_TOKEN is not set.")
+        TOKEN = mint_token()
+    if not a.dry_run and not TOKEN:
+        sys.exit("Set SHOPIFY_CLIENT_ID and SHOPIFY_CLIENT_SECRET "
+                 "(or SHOPIFY_ADMIN_TOKEN for a pre-2026 app).")
 
     specs = build_old() if a.source == "old" else build_drive()
     if a.limit:
