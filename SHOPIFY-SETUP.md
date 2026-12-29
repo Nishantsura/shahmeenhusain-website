@@ -7,7 +7,10 @@ the site reads.
 
 - **Old store:** `shahmeenhusain.myshopify.com` — *not used.* Source for
   product copy, prices and photos while we migrate, then done with.
-- **New store:** _to be created._
+- **New store:** `iz3xtm-5x.myshopify.com` — created 2026-12-29, Headless
+  channel installed, storefront "My Store Headless", token in `.env.local`.
+  Still named "My Store" and marked *Not ready to sell*: rename it and
+  finish setup before launch.
 - **Last updated:** 2026-12-29
 
 > The code is store-agnostic. `SHOPIFY_STORE_DOMAIN` has **no default** —
@@ -17,9 +20,9 @@ the site reads.
 
 ---
 
-## Phase A — stand the store up
+## Phase A — stand the store up ✅ done
 
-Nothing in the site works until these are done.
+Kept for the record, and for standing up a second environment.
 
 1. **Create the store.** Sign up at shopify.com with the new email.
    Set the address to the Hyderabad atelier (see `lib/brand.ts`), currency
@@ -54,6 +57,7 @@ Nothing in the site works until these are done.
    ```
 4. **Remove the store password** once the catalogue is in, or the
    Storefront API returns nothing to an unauthenticated caller.
+   ⚠️ **Still to do.** The store is new and not yet sellable.
 
 ---
 
