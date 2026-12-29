@@ -24,15 +24,27 @@ Nothing in the site works until these are done.
 1. **Create the store.** Sign up at shopify.com with the new email.
    Set the address to the Hyderabad atelier (see `lib/brand.ts`), currency
    **INR**, and the store's own timezone.
-2. **Create a custom app for the Storefront API.**
-   Settings → Apps and sales channels → Develop apps → Create an app.
-   Under **Configuration → Storefront API**, grant at minimum:
-   `unauthenticated_read_product_listings`,
-   `unauthenticated_read_product_inventory`,
-   `unauthenticated_read_content` (menus),
-   `unauthenticated_write_checkouts` and `unauthenticated_read_checkouts`
-   (the cart). Install the app, then copy the **Storefront API access
-   token** — the public one, never the Admin token.
+2. **Install the Headless channel and create a storefront.**
+   This is Shopify's documented route for a storefront you host yourself
+   ([getting started](https://shopify.dev/docs/storefronts/headless/building-with-the-storefront-api/getting-started)).
+   Do **not** use the Partner dev dashboard's "Create an app": that builds
+   a distributable app needing an OAuth install flow, and it does not hand
+   you a Storefront API token.
+
+   In the **store admin**: install the **Headless** channel from the
+   Shopify App Store → **Create storefront** → under **Manage API access**,
+   beside **Storefront API**, click **Manage** → copy the **public access
+   token** from the Credentials card.
+
+   Take the *public* token, not the private one: `lib/shopify/client.ts`
+   sends `X-Shopify-Storefront-Access-Token`, which is the public-token
+   header. The private token uses `Shopify-Storefront-Private-Token` and
+   would need a code change for no benefit — every call is server-side
+   either way, and the public token is read-only by design.
+
+   Under **Storefront API permissions**, confirm: read product listings,
+   read product inventory, read content (this one drives the navigation
+   menu) and read/write checkouts (the cart).
 3. **Fill `.env.local`:**
    ```
    SHOPIFY_STORE_DOMAIN=<new-store>.myshopify.com
