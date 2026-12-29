@@ -6,6 +6,7 @@ import type {
   ShopImage,
   Variant,
 } from "./types";
+import { sortSizes } from "../size-guide";
 
 /* Unwrap Shopify's `{ edges: [{ node }] }` envelopes. */
 function nodes<T>(conn: { edges?: { node: T }[] } | null | undefined): T[] {
@@ -51,7 +52,12 @@ export function normalizeProduct(p: any): Product {
     images: nodes<any>(p.images).map(image).filter(Boolean) as ShopImage[],
     options: (p.options ?? []).map((o: any) => ({
       name: o.name,
-      values: o.values ?? [],
+      // Size is the one option with a house order; everything else is
+      // left as the store has it.
+      values:
+        o.name?.toLowerCase() === "size"
+          ? sortSizes(o.values ?? [])
+          : (o.values ?? []),
     })),
     variants: nodes<any>(p.variants).map(
       (v): Variant => ({

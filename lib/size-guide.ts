@@ -45,6 +45,30 @@ export const SIZE_CHART: SizeRow[] = [
   { size: "3XL", bust: 44, waist: 38, hip: 48 },
 ];
 
+/*
+ * The order sizes are shown in, which is not the order Shopify returns
+ * them. A size added to a product lands at the end of its option list,
+ * so a piece that gained XS reads S, M, L, XL, 3XL, XS — and Shopify's
+ * own reordering does not always reach the Storefront API. The house
+ * runs XS to 3XL and that never varies, so the order is decided here
+ * rather than trusted from the API.
+ *
+ * Anything unrecognised keeps its relative place at the end, so a new
+ * size appears rather than vanishing.
+ */
+export const SIZE_ORDER = ["XS", "S", "M", "L", "XL", "XXL", "3XL"];
+
+export function sortSizes(values: readonly string[]): string[] {
+  const rank = (v: string) => {
+    const i = SIZE_ORDER.indexOf(v.trim().toUpperCase());
+    return i === -1 ? SIZE_ORDER.length : i;
+  };
+  return [...values]
+    .map((v, i) => [v, i] as const)
+    .sort((a, b) => rank(a[0]) - rank(b[0]) || a[1] - b[1])
+    .map(([v]) => v);
+}
+
 export function formatLength(inches: number, unit: Unit): string {
   return unit === "in" ? `${inches}"` : `${Math.round(inches * 2.54)} cm`;
 }
