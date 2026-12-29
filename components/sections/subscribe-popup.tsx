@@ -110,7 +110,7 @@ export function SubscribePopup({ image }: { image?: string }) {
                 />
                 <button
                   type="submit"
-                  className="label mt-3 w-full bg-ink py-3.5 text-paper transition-opacity hover:opacity-85"
+                  className="btn-invert mt-3 w-full"
                 >
                   Subscribe
                 </button>

@@ -79,7 +79,7 @@ export function Hero({
         </p>
 
         <div className="mt-6">
-          <Link href={href} className="hero-btn inline-flex items-center text-white">
+          <Link href={href} className="btn-outline text-white">
             {cta}
           </Link>
         </div>

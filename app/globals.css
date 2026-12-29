@@ -462,23 +462,65 @@
     transform: scaleX(1);
   }
 
-  /* The hero call-to-action — a small hairline-outlined caps button, the
-     reference's "SHOP HERE". Inverts on hover. `currentColor` again, so it
-     is white over the video and needs no dark variant. */
-  .hero-btn {
+  /* ------------------------------------------------------------------
+     Buttons. One role, three registers — every call-to-action on the
+     site is one of these three and nothing assembles its own. Typography
+     is baked in (it is `.label` with a touch more weight), so markup
+     carries the variant and the layout, never the type.
+
+       .btn           solid paper on imagery / ink — the house default
+       .btn-invert    solid ink on paper — for light sections
+       .btn-outline   hairline in `currentColor` — over video, needs no
+                      dark variant and inherits the band it sits in
+
+     Padding and transition are shared, so the three stay the same
+     object at different contrasts. Change the house CTA here.
+     ------------------------------------------------------------------ */
+  .btn,
+  .btn-invert,
+  .btn-outline {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
     font-family: var(--font-body);
     font-weight: 600;
     font-size: 0.68rem;
     letter-spacing: 0.16em;
     text-transform: uppercase;
-    border: 1px solid currentColor;
     padding: 0.85rem 2.25rem;
     transition: background-color 0.4s var(--ease-out-expo),
-      color 0.4s var(--ease-out-expo);
+      color 0.4s var(--ease-out-expo),
+      opacity 0.4s var(--ease-out-expo);
   }
-  .hero-btn:hover {
-    background: #fff;
-    color: #111;
+
+  .btn {
+    background: var(--color-paper);
+    color: var(--color-ink);
+  }
+  .btn:hover {
+    opacity: 0.8;
+  }
+
+  .btn-invert {
+    background: var(--color-ink);
+    color: var(--color-paper);
+  }
+  .btn-invert:hover {
+    opacity: 0.85;
+  }
+
+  /* Hairline. `currentColor` means it takes the colour of whatever it
+     sits on, so the hero's white-over-video and a dark-section variant
+     are the same class. */
+  .btn-outline {
+    border: 1px solid currentColor;
+  }
+  /* On hover it fills with its own hairline colour, so the text has to
+     flip to the band underneath. Ink is the common case (white button
+     over dark imagery); a light band overrides with `hover:text-paper`. */
+  .btn-outline:hover {
+    background: currentColor;
+    color: var(--color-ink);
   }
 }
 

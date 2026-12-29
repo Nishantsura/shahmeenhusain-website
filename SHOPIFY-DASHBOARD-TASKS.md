@@ -6,7 +6,7 @@ build and execute it **all at once near launch**.
 
 - **Store:** `shahmeenhusain.myshopify.com`
 - **Storefront API version:** `2024-10` (pinned in `.env.local`)
-- **Last updated:** 2026-09-05
+- **Last updated:** 2026-12-29
 
 > How to use this file: when a code change assumes something in Shopify
 > (a menu, a collection, a metafield, a product tag…), add it under
@@ -68,7 +68,11 @@ currently points at *Dresses* as a stand-in.
 1. Title **Gowns** (handle auto-becomes `gowns`).
 2. Set it **Automated** (e.g. *Product type is Gown*) or **Manual**, and add products.
 3. **Save.**
-4. Then repoint the navbar: in the `Header` menu (task 1), change the **Gowns**
+4. The **homepage** needs no change: the Gowns split panel already asks for
+   the `gowns` collection first and only falls back to *Dresses* when it
+   does not resolve, so creating it switches the panel over by itself
+   (within the 1-hour cache). Same for its link target.
+5. Then repoint the navbar: in the `Header` menu (task 1), change the **Gowns**
    item's link from *Dresses* to *Gowns*. _(No code change needed once the
    `header` menu exists. If launching before the menu is created, the code
    fallback's Gowns href must be updated too — see `FALLBACK_NAV` in
@@ -83,7 +87,14 @@ collection, so `/collections/bestsellers` currently 404s.
 2. **Manual** (hand-pick the hero pieces) or **Automated** (e.g. a
    "Bestseller" product tag). Manual is usually right for a curated edit.
 3. **Save.** No code change needed — the navbar link already points at
-   `/collections/bestsellers`.
+   `/collections/bestsellers`, and the **homepage Best Sellers rail**
+   switches from the fallback to this curated feed on its own.
+
+**Until it exists:** the homepage rail is *not* empty or faked — it runs on
+Shopify's own `BEST_SELLING` sort across the catalogue, so it shows real
+best-sellers by sales data and its "Explore More" points at `/collections/women`
+rather than the 404. Creating the collection takes precedence automatically.
+The navbar link, however, still 404s until this is done.
 
 ---
 

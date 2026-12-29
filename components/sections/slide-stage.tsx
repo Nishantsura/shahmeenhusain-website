@@ -186,7 +186,7 @@ function StageLayer({ slide, active }: { slide: Slide; active: boolean }) {
         <div className="mt-6">
           <Link
             href={slide.href}
-            className="label inline-flex items-center bg-paper px-8 py-[0.9rem] text-ink transition-opacity hover:opacity-80"
+            className="btn"
           >
             {slide.cta ?? "Shop Here"}
           </Link>

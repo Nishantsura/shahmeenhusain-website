@@ -1,13 +1,15 @@
 import { Hero } from "@/components/sections/hero";
 import { SlideStage, type Slide } from "@/components/sections/slide-stage";
 import { ProductRail } from "@/components/sections/product-rail";
-import { SignatureCollections } from "@/components/sections/signature-collections";
 import { CategorySplit } from "@/components/sections/category-split";
 import { Testimonials } from "@/components/sections/testimonials";
 import { EnquiryCta } from "@/components/sections/enquiry-cta";
 import { SubscribePopup } from "@/components/sections/subscribe-popup";
-import type { StageCard } from "@/components/ui/stage-card";
-import { getCollectionOrAll, getCollectionsIndex, getMenu } from "@/lib/shopify";
+import {
+  getCollectionOrAll,
+  getCollectionProducts,
+  getProducts,
+} from "@/lib/shopify";
 
 type Category = { title: string; blurb: string; href: string; image?: string };
 
@@ -23,7 +25,8 @@ export default async function HomePage() {
   // parallel on the server. All four handles resolve against the live
   // store — nothing here is a marketing word standing in for a
   // collection that does not exist.
-  const [bridal, luxe, chikan, ready, women, allCollections, menu] = await Promise.all([
+  const [bridal, luxe, chikan, ready, women, dresses, bestsellers, gowns] =
+    await Promise.all([
     getCollectionOrAll("lehengas", { first: 24 }),
     getCollectionOrAll("luxury-pret", { first: 24 }),
     getCollectionOrAll("chikankari", { first: 24 }),
@@ -32,11 +35,16 @@ export default async function HomePage() {
     // (lehenga, sharara, anarkali, saree) in one feed, for the "Ethnic
     // Wear" split panel below.
     getCollectionOrAll("women", { first: 24 }),
-    // Every real collection in the store, for cover art.
-    getCollectionsIndex({ first: 40 }),
-    // The store's own navigation — the same menu the header renders, so
-    // the homepage rails and the navbar dropdowns can never drift.
-    getMenu(),
+    // Stand-in feed for the Gowns panel until a Gowns collection exists.
+    getCollectionOrAll("dresses", { first: 12 }),
+    /* Best Sellers and Gowns are fetched strictly — `getCollectionProducts`
+       returns null rather than falling back to the whole catalogue, so a
+       handle the store does not carry yields nothing instead of a rail of
+       unrelated stock. Neither collection exists in Shopify yet; each has
+       a real fallback below, and each switches to its own curated feed the
+       day the collection is created, with no code change. */
+    getCollectionProducts("bestsellers", { first: 12 }).catch(() => null),
+    getCollectionProducts("gowns", { first: 12 }).catch(() => null),
   ]);
 
   const hero: Category = {
@@ -62,30 +70,22 @@ export default async function HomePage() {
     image: firstImage(chikan.products),
   };
 
-  // Cover art, looked up by handle against the live store.
-  const byHandle = new Map(allCollections.map((c) => [c.handle, c]));
+  /* Best Sellers. The store has no `bestsellers` collection yet, so
+     until it does this falls back to Shopify's own BEST_SELLING sort
+     over the catalogue — real sales data, not a hand-picked stand-in,
+     so the rail is honest on day one. Creating the collection in the
+     admin silently takes precedence over the fallback. */
+  const bestSellerProducts =
+    bestsellers?.products.length
+      ? bestsellers.products
+      : await getProducts({ first: 12, sortKey: "BEST_SELLING" });
 
-  /**
-   * Turn one of the navbar's dropdown menus into a rail of cards, so a
-   * homepage row shows exactly what its navbar counterpart lists — same
-   * collections, same labels, same order. A child only becomes a card
-   * when its collection resolves and carries a cover, so the rail can
-   * never lead to a blank grid.
-   */
-  const menuRail = (title: string): StageCard[] => {
-    const top = menu?.find((m) => m.title.trim().toLowerCase() === title);
-    return (top?.items ?? [])
-      .map((child) => {
-        const handle = child.href.match(/\/collections\/([^/?#]+)/)?.[1];
-        const cover = handle ? byHandle.get(handle)?.cover?.url : undefined;
-        return cover ? { title: child.title, href: child.href, image: cover } : null;
-      })
-      .filter((c): c is StageCard => Boolean(c));
-  };
-
-  // The shop rail mirrors the navbar's "Shop" dropdown, straight from
-  // the store's menu.
-  const shopCards = menuRail("shop");
+  /* Gowns. No `gowns` collection in the store either; the navbar already
+     points its Gowns link at Dresses as a stand-in, so the homepage panel
+     follows that same decision rather than inventing a third answer.
+     Both repoint themselves the day the collection exists. */
+  const gownsProducts = gowns?.products.length ? gowns.products : dresses.products;
+  const gownsHref = gowns?.products.length ? "/collections/gowns" : "/collections/dresses";
 
   // Portrait for the early-access card — a bridal look, falling back to
   // Luxury Pret if the first bridal image is missing.
@@ -100,7 +100,11 @@ export default async function HomePage() {
       blurb: chikankari.blurb,
       href: chikankari.href,
       video: "/Chikenkari video.mp4",
-      poster: "/hero-poster.jpg",
+      /* A frame lifted from the Chikankari film itself, so the poster
+         matches the video it stands in for — the bridal hero still was
+         doing that job and flashed the wrong garment before playback.
+         Replace with the proper Chikankari cover art when it arrives. */
+      poster: "/chikankari-poster.jpg",
     },
   ];
 
@@ -123,7 +127,13 @@ export default async function HomePage() {
         <SlideStage slides={chikankariBanner} showDots={false} />
       ) : null}
 
-      <SignatureCollections cards={shopCards} shopAllHref="/collections/women" />
+      {/* Best Sellers — the house's strongest pieces, between the
+          Chikankari banner and the category split. */}
+      <ProductRail
+        title="Best Sellers"
+        href={bestsellers?.products.length ? "/collections/bestsellers" : "/collections/women"}
+        products={bestSellerProducts.slice(0, 8)}
+      />
 
       {/* The reference's Womenswear/Menswear split — the house has no
           menswear line, so the two panels carry Lehengas and Ethnic
@@ -142,6 +152,13 @@ export default async function HomePage() {
             image:
               bridal.products.find((p) => p.title === "Scarlet Lehenga Set")?.featuredImage?.url ??
               bridal.products[1]?.featuredImage?.url,
+          },
+          {
+            title: "Gowns",
+            href: gownsHref,
+            image:
+              gownsProducts.find((p) => p.title.toLowerCase().includes("gown"))?.featuredImage
+                ?.url ?? gownsProducts[0]?.featuredImage?.url,
           },
           {
             title: "Ethnic Wear",

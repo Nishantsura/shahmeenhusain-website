@@ -36,13 +36,13 @@ export function EnquiryCta() {
           <div className="mt-2 flex flex-wrap items-center gap-4">
             <Link
               href="/contact"
-              className="label inline-flex items-center bg-paper px-8 py-[0.9rem] text-ink transition-opacity hover:opacity-80"
+              className="btn"
             >
               Book
             </Link>
             <Link
               href="/contact"
-              className="label inline-flex items-center border border-paper/70 px-8 py-[0.9rem] text-paper transition-colors hover:bg-paper hover:text-ink"
+              className="btn-outline text-paper"
             >
               Visit Us
             </Link>
