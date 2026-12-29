@@ -13,7 +13,26 @@ the same night.
 
 107 products, 588 images, every image `READY`, nothing failed.
 
-Neither source was edited, so the Dec 16 deltas are still outstanding.
+The Dec 16 deltas are applied, by `scripts/apply-doc-changes.py`: three
+renames, three Noor repricings, 30 products' sizes, and the two new Noor
+outfits. All 63 outfits now carry XS, S, M, L, XL, XXL and 3XL in that
+order — 441 variants, 63 x 7, with no 2XL left anywhere. The script is
+idempotent and a second run reports nothing to do.
+
+Four pieces needed a judgement the doc does not cover. They were sold
+out in every size on the old store, and the doc tells us to add XS, so
+the added XS would have been the only size a customer could buy on a
+piece the house had withdrawn. The new size inherits its siblings'
+state instead, which leaves 13 products fully sold out — the same 13
+the doc's Status lines name. Putting any of them back on sale is one
+change in the admin.
+
+Still outstanding: the doc's replacement copy for all 63 outfits, the
+Colour/Fabric/Embroidery/Includes metafields, smart collections, and
+three client decisions (compare-at prices, XS measurements, delivery
+time).
+
+The earlier reconciliation, for the record:
 Against the live store they now measure as: 19 products missing XS, 6
 carrying `2XL` that should read `XXL`, 5 with `4XL`–`6XL` and 2 with
 `3XS`/`2XS` to drop as made-to-measure, 9 missing `XXL` and 5 missing
