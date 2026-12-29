@@ -20,12 +20,11 @@ import { cn } from "@/lib/utils";
  * the admin menu is created. It mirrors the intended design exactly —
  * New Arrivals, and a single "Women" dropdown over the store's cuts.
  *
- * Handles verified against the live store. "Gowns" points at `dresses`
- * because the store has no Gowns collection yet; give it its own
- * collection later and update this href (or just the Shopify menu).
+ * Handles match the collections built in the new store, so the fallback
+ * and the Shopify menu agree. Edit the menu in the admin, not this list.
  */
 const FALLBACK_NAV: MenuItem[] = [
-  { id: "new", title: "New Arrivals", href: "/collections/new-arrival", items: [] },
+  { id: "new", title: "New Arrivals", href: "/collections/new-arrivals", items: [] },
   {
     id: "women",
     title: "Women",
@@ -33,12 +32,10 @@ const FALLBACK_NAV: MenuItem[] = [
     items: [
       { id: "w-leh", title: "Lehengas", href: "/collections/lehengas", items: [] },
       { id: "w-sha", title: "Sharara / Palazzo Set", href: "/collections/shararas", items: [] },
-      { id: "w-gow", title: "Gowns", href: "/collections/dresses", items: [] },
+      { id: "w-gow", title: "Gowns", href: "/collections/gowns", items: [] },
       { id: "w-sar", title: "Saree", href: "/collections/sarees", items: [] },
     ],
   },
-  // `bestsellers` has no collection in the store yet — see
-  // SHOPIFY-DASHBOARD-TASKS.md; create it and this href resolves.
   { id: "best", title: "Bestsellers", href: "/collections/bestsellers", items: [] },
   { id: "rts", title: "Ready To Ship", href: "/collections/ready-to-ship", items: [] },
   { id: "luxe", title: "Luxury Pret", href: "/collections/luxury-pret", items: [] },

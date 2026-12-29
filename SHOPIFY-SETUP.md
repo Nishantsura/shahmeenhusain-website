@@ -72,16 +72,25 @@ exist. Handles are derived from the title — check each one under
 |---|---|---|---|
 | `lehengas` | Lehengas | homepage hero, split panel | falls back to whole catalogue |
 | `luxury-pret` | Luxury Pret | homepage | falls back to whole catalogue |
-| `chikankari` | Chikankari Edit | homepage banner | falls back to whole catalogue |
+| `chikankari-edit` | Chikankari Edit | homepage banner | falls back to whole catalogue |
 | `ready-to-ship` | READY TO SHIP | homepage rail | falls back to whole catalogue |
 | `women` | women | split panel, Best Sellers link | falls back to whole catalogue |
 | `dresses` | Dresses | Gowns panel stand-in | panel drops out |
 | `bestsellers` | Bestsellers | homepage rail | falls back to Shopify's BEST_SELLING sort |
 | `gowns` | Gowns | Gowns panel | falls back to `dresses` |
 
-Also worth recreating, since the old store carried them and the navbar
-and collection index expect the shape: `new-arrival`, `shararas`,
-`anarkalis`, `sarees`, `co-ords`, `kids`, `sale`.
+Also created, since the navbar and collection index expect the shape:
+`new-arrivals`, `shararas`, `anarkalis`, `sarees`, `co-ords`, `kids`,
+`sale`.
+
+> **Handles follow Shopify's own derivation, not the old store's.**
+> The old store had `chikankari` and `new-arrival`; titling a collection
+> "Chikankari Edit" or "New Arrivals" here yields `chikankari-edit` and
+> `new-arrivals`. The code was changed to match rather than the handles
+> being hand-edited back: nothing on a new store has SEO history worth
+> preserving, and a hand-edited handle is a trap for whoever next deletes
+> and recreates the collection — they would get Shopify's version again
+> and the section would silently fall back.
 
 ## Phase C — the navbar menu
 
@@ -97,7 +106,7 @@ afterward — "Header" → `header`, which is what the code looks for.
 
 Items, left side of the bar:
 
-- **New Arrivals** → `new-arrival`
+- **New Arrivals** → `new-arrivals`
 - **Women** → `women`, with children nested underneath:
   Lehengas (`lehengas`) · Sharara / Palazzo Set (`shararas`) ·
   Gowns (`gowns`) · Saree (`sarees`)

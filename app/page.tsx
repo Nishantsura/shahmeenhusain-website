@@ -29,7 +29,7 @@ export default async function HomePage() {
     await Promise.all([
     getCollectionOrAll("lehengas", { first: 24 }),
     getCollectionOrAll("luxury-pret", { first: 24 }),
-    getCollectionOrAll("chikankari", { first: 24 }),
+    getCollectionOrAll("chikankari-edit", { first: 24 }),
     getCollectionOrAll("ready-to-ship", { first: 12 }),
     // The store's umbrella women's collection — every ethnic silhouette
     // (lehenga, sharara, anarkali, saree) in one feed, for the "Ethnic
@@ -66,7 +66,7 @@ export default async function HomePage() {
   const chikankari: Category = {
     title: "The Chikankari Edit",
     blurb: "Shadow work and jaali, laid entirely by hand.",
-    href: "/collections/chikankari",
+    href: "/collections/chikankari-edit",
     image: firstImage(chikan.products),
   };
 
