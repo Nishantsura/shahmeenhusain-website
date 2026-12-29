@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { BRAND, whatsappUrl } from "@/lib/brand";
 
 /* Policy and brand-info routes don't exist yet (see AGENTS.md "Not wired
    up") — these point at /contact as a holding page until dedicated
@@ -21,8 +22,9 @@ const BRAND_LINKS = [
 ];
 
 const SOCIAL = [
-  { label: "Instagram", href: "https://instagram.com" },
-  { label: "WhatsApp", href: "https://wa.me/+919XXXXXXXXX" },
+  { label: "Instagram", href: BRAND.instagram },
+  { label: "WhatsApp", href: whatsappUrl() },
+  { label: "Facebook", href: BRAND.facebook },
 ];
 
 /**

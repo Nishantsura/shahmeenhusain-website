@@ -12,16 +12,13 @@
  * Collapsed to a disc, it widens on hover to name itself. The label is
  * in the DOM at all times for screen readers — width, not visibility, is
  * what animates.
- *
- * NOT WIRED UP: the number below is the placeholder already used on the
- * contact page. It needs the real one before launch.
  */
-const WHATSAPP_NUMBER = "+919XXXXXXXXX";
+import { BRAND } from "@/lib/brand";
 
 export function WhatsAppButton() {
   return (
     <a
-      href={`https://wa.me/${WHATSAPP_NUMBER}`}
+      href={`https://wa.me/${BRAND.phoneE164}`}
       target="_blank"
       rel="noopener noreferrer"
       aria-label="Chat with us on WhatsApp"

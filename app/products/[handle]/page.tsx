@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { BRAND } from "@/lib/brand";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
@@ -135,23 +136,19 @@ export default async function ProductPage({
                 measurements in the size chart. Nothing is stocked — every
                 piece is made once you order it, so if none of the standard
                 sizes is right, send us your own measurements and we cut to
-                them at no extra cost. Model is 5&apos;7&quot; and wears a
-                size S.
+                them.
               </p>
             </Panel>
 
             <Panel value="p-2" label="Shipping Information">
               <p className="copy text-fine">
-                Dispatched from Lucknow in three to four weeks;
-                made-to-measure pieces add about a week. Shipping across India
-                is complimentary, and we ship worldwide at cost.
+                This product will be shipped to you {BRAND.dispatch} after the
+                order is placed. Shipping is free within India. International
+                orders are charged ₹5,000, and import duties are paid by the
+                customer. For any customisations, please get in touch with us
+                on WhatsApp.
               </p>
-              <p className="copy text-fine">
-                Standard sizes may be exchanged within seven days of delivery,
-                unworn and with tags intact. Made-to-measure pieces are cut to
-                one person and cannot be exchanged, which is why we call before
-                cutting if a measurement reads unusual.
-              </p>
+              <p className="copy text-fine">{BRAND.returns}</p>
             </Panel>
 
             <Panel value="p-3" label="Ask a Question">
@@ -161,10 +158,9 @@ export default async function ProductPage({
             <Panel value="p-4" label="Manufacturer's Information">
               <dl className="border-t border-rule">
                 {[
-                  ["Marketed by", "Shahmeen Husain, Lucknow, Uttar Pradesh, India"],
-                  ["Manufactured by", "Shahmeen Husain Atelier, Lucknow, India"],
+                  ["Marketed by", BRAND.address.full],
+                  ["Manufactured by", BRAND.address.full],
                   ["Country of origin", "India"],
-                  ["Care", "Dry clean only, by a specialist familiar with zardosi and chikankari."],
                 ].map(([label, value]) => (
                   <div
                     key={label}

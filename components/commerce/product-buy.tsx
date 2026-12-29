@@ -286,8 +286,8 @@ export function ProductBuy({ product }: { product: Product }) {
           and the CTAs. */}
       <p className="mt-6 flex items-center gap-2.5 text-sm text-ink-soft">
         <span aria-hidden className="h-2 w-2 rounded-full bg-[#4b7a52]" />
-        Made to order: cut in our Lucknow atelier, dispatched in 3–4 weeks.
-        {custom ? " Made-to-measure at no extra cost." : ""}
+        Made to order: cut in our Hyderabad atelier, dispatched in 2–3 weeks.
+        {custom ? " Made-to-measure available." : ""}
       </p>
 
       <div className="mt-6 grid grid-cols-2 gap-3">

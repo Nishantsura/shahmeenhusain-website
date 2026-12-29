@@ -25,17 +25,24 @@ export type SizeRow = {
   hip: number;
 };
 
+/*
+ * The store's own chart, S–3XL. The hips used to read one inch small at
+ * every size, which is why this is stated here rather than derived.
+ *
+ * 4XL, 5XL and 6XL are gone: they are made-to-measure now, not pattern
+ * sizes. XS is deliberately absent — the garments carry an XS option but
+ * the house has not published its measurements, so there is nothing
+ * honest to put in the row. `basePatternSize()` resolves an XS order to
+ * S, the nearest block, which is what the atelier would cut anyway. Add
+ * the row the day the numbers arrive; nothing else needs to change.
+ */
 export const SIZE_CHART: SizeRow[] = [
-  { size: "XS", bust: 32, waist: 26, hip: 35 },
-  { size: "S", bust: 34, waist: 28, hip: 37 },
-  { size: "M", bust: 36, waist: 30, hip: 39 },
-  { size: "L", bust: 38, waist: 32, hip: 41 },
-  { size: "XL", bust: 40, waist: 34, hip: 43 },
-  { size: "XXL", bust: 42, waist: 36, hip: 45 },
-  { size: "3XL", bust: 44, waist: 38, hip: 47 },
-  { size: "4XL", bust: 46, waist: 40, hip: 49 },
-  { size: "5XL", bust: 48, waist: 42, hip: 51 },
-  { size: "6XL", bust: 50, waist: 44, hip: 53 },
+  { size: "S", bust: 34, waist: 28, hip: 38 },
+  { size: "M", bust: 36, waist: 30, hip: 40 },
+  { size: "L", bust: 38, waist: 32, hip: 42 },
+  { size: "XL", bust: 40, waist: 34, hip: 44 },
+  { size: "XXL", bust: 42, waist: 36, hip: 46 },
+  { size: "3XL", bust: 44, waist: 38, hip: 48 },
 ];
 
 export function formatLength(inches: number, unit: Unit): string {

@@ -1,6 +1,12 @@
 import "server-only";
 
-import { storefront, CURRENCY, isConfigured, SHOPIFY_DOMAIN } from "./client";
+import {
+  storefront,
+  CURRENCY,
+  isConfigured,
+  SHOPIFY_DOMAIN,
+  PRIMARY_DOMAIN,
+} from "./client";
 import {
   COLLECTIONS_INDEX_QUERY,
   MENU_QUERY,
@@ -123,8 +129,8 @@ export async function getCollectionOrAll(
  */
 const OWN_HOSTS = new Set([
   SHOPIFY_DOMAIN,
-  "shahmeenhusain.com",
-  "www.shahmeenhusain.com",
+  PRIMARY_DOMAIN,
+  `www.${PRIMARY_DOMAIN}`,
 ]);
 
 /**

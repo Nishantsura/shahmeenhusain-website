@@ -12,6 +12,9 @@ export type Slide = {
   href: string;
   cta?: string;
   image?: string;
+  /** Portrait crop of `image`, shown below md. The shoot is vertical, so a
+      single landscape crop loses the garment on a phone. */
+  imageMobile?: string;
   video?: string;
   poster?: string;
 };
@@ -160,14 +163,29 @@ function StageLayer({ slide, active }: { slide: Slide; active: boolean }) {
       {slide.video ? (
         <StageVideo src={slide.video} poster={slide.poster} active={active} />
       ) : slide.image ? (
-        <Image
-          src={slide.image}
-          alt=""
-          fill
-          priority={active}
-          sizes="100vw"
-          className="object-cover"
-        />
+        <>
+          <Image
+            src={slide.image}
+            alt=""
+            fill
+            priority={active}
+            sizes="100vw"
+            className={cn(
+              "object-cover",
+              slide.imageMobile ? "hidden md:block" : undefined,
+            )}
+          />
+          {slide.imageMobile ? (
+            <Image
+              src={slide.imageMobile}
+              alt=""
+              fill
+              priority={active}
+              sizes="100vw"
+              className="object-cover md:hidden"
+            />
+          ) : null}
+        </>
       ) : null}
 
       <span

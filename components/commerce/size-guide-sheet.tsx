@@ -359,8 +359,7 @@ function ChartTab({
         </h3>
         <p className="copy mb-5 text-fine">
           Every garment leaves the atelier cut to order, so nothing here has to
-          be a compromise. Send us your own measurements and we cut to them at
-          no extra cost.
+          be a compromise. Send us your own measurements and we cut to them.
         </p>
         <button
           type="button"
@@ -394,7 +393,7 @@ function CustomTab({
   return (
     <>
       <p className="copy mb-8 text-fine">
-        Cut to your own numbers, in our Lucknow atelier, at no extra cost. Fill
+        Cut to your own numbers, in our Hyderabad atelier. Fill
         in what you know — the four marked fields are the ones we cannot cut
         without.
       </p>

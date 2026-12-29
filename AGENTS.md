@@ -23,6 +23,14 @@ Headless Shopify storefront on Next.js (App Router) + Tailwind v4 + shadcn/ui.
   cart rather than an error.
 - `components/motion/` — Lenis smooth scroll, reveals, cursor, preloader,
   parallax, count-up.
+- `lib/brand.ts` — address, phone, email, dispatch and returns. One
+  source of truth: these strings were wrong in six files at once (the
+  atelier read "Lucknow"; the house is in **Hyderabad**), because every
+  page had typed its own copy. Anything naming the house reads from here.
+- **The store is moving to a new Shopify account.** The old
+  `shahmeenhusain.myshopify.com` is reference data, not a dependency —
+  `SHOPIFY_STORE_DOMAIN` has no default, so a missing env var fails loudly
+  instead of quietly serving the old catalogue. See `SHOPIFY-SETUP.md`.
 - `lib/size-guide.ts` — the house size chart and the made-to-measure
   field set. Static on purpose: one atelier, one block, so the chart
   cannot drift between products. Moves to a Shopify metafield the day

@@ -8,8 +8,14 @@ import "server-only";
    it on the server gives us ISR and real SSR output.
    ============================================ */
 
-export const SHOPIFY_DOMAIN =
-  process.env.SHOPIFY_STORE_DOMAIN ?? "shahmeenhusain.myshopify.com";
+/*
+ * No default. This used to fall back to the old `shahmeenhusain.myshopify.com`
+ * store, which meant a missing or mistyped env var produced a site that
+ * looked like it worked while quietly serving another store's catalogue,
+ * prices and stock. The store is a deployment input, not a constant: if it
+ * is absent, `isConfigured()` is false and the storefront says so loudly.
+ */
+export const SHOPIFY_DOMAIN = process.env.SHOPIFY_STORE_DOMAIN ?? "";
 
 export const SHOPIFY_API_VERSION =
   process.env.SHOPIFY_API_VERSION ?? "2024-10";
@@ -21,6 +27,10 @@ export const CURRENCY = process.env.SHOPIFY_CURRENCY ?? "INR";
 export function isConfigured(): boolean {
   return Boolean(TOKEN && TOKEN !== "PASTE_STOREFRONT_API_TOKEN_HERE" && SHOPIFY_DOMAIN);
 }
+
+/** The brand's own hosts, so getMenu() can turn storefront links into
+    internal routes. Env-driven: a new store means a new myshopify host. */
+export const PRIMARY_DOMAIN = process.env.SHOPIFY_PRIMARY_DOMAIN ?? "shahmeenhusain.com";
 
 const endpoint = () =>
   `https://${SHOPIFY_DOMAIN}/api/${SHOPIFY_API_VERSION}/graphql.json`;

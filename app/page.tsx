@@ -99,12 +99,12 @@ export default async function HomePage() {
       title: chikankari.title,
       blurb: chikankari.blurb,
       href: chikankari.href,
-      video: "/Chikenkari video.mp4",
-      /* A frame lifted from the Chikankari film itself, so the poster
-         matches the video it stands in for — the bridal hero still was
-         doing that job and flashed the wrong garment before playback.
-         Replace with the proper Chikankari cover art when it arrives. */
-      poster: "/chikankari-poster.jpg",
+      /* Stills from the client's banner shoot, behind the section title.
+         The shoot is vertical, so the desktop file is a landscape crop
+         that leaves the left third clear for the title and the phone
+         gets its own portrait crop. */
+      image: "/chikankari-desktop.jpg",
+      imageMobile: "/chikankari-mobile.jpg",
     },
   ];
 

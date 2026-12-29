@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { Fragment } from "react";
+import { BRAND, whatsappUrl } from "@/lib/brand";
 
 import { ContactForm } from "@/components/sections/contact-form";
 import { PageHead } from "@/components/sections/page-head";
@@ -32,10 +34,12 @@ export default function ContactPage() {
                 <h2 className="eyebrow mb-4">Visit the atelier</h2>
                 <p className="copy">
                   Shahmeen Husain Flagship Store
-                  <br />
-                  Road No. 12, Banjara Hills
-                  <br />
-                  Hyderabad, Telangana 500034
+                  {BRAND.address.lines.map((line) => (
+                    <Fragment key={line}>
+                      <br />
+                      {line}
+                    </Fragment>
+                  ))}
                   <br />
                   India
                 </p>
@@ -46,7 +50,7 @@ export default function ContactPage() {
                 <ul className="copy flex flex-col gap-2">
                   <li>
                     <a
-                      href="https://wa.me/+919XXXXXXXXX"
+                      href={whatsappUrl()}
                       target="_blank"
                       rel="noopener"
                       className="transition-colors hover:text-ink"
@@ -56,10 +60,10 @@ export default function ContactPage() {
                   </li>
                   <li>
                     <a
-                      href="mailto:hello@shahmeenhusain.com"
+                      href={`mailto:${BRAND.email}`}
                       className="transition-colors hover:text-ink"
                     >
-                      hello@shahmeenhusain.com
+                      {BRAND.email}
                     </a>
                   </li>
                 </ul>
