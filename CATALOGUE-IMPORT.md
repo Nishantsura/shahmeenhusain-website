@@ -1,7 +1,29 @@
-# Catalogue import — plan
+# Catalogue import
 
-63 outfits into the new store (`iz3xtm-5x`). Written 29 Dec 2026 against
-the old store and the client's Dec 16 doc, both read and reconciled.
+Both source catalogues are now in the new store (`iz3xtm-5x`). Written
+29 Dec 2026 against the old store and the client's Dec 16 doc, and run
+the same night.
+
+## Done
+
+| | Products | Images | Variants | Status |
+|---|---|---|---|---|
+| Old store | 61 | 304 | 419 | `ACTIVE` |
+| Drive folders | 46 | 284 | — | `DRAFT`, tagged `drive-import` |
+
+107 products, 588 images, every image `READY`, nothing failed.
+
+Neither source was edited, so the Dec 16 deltas are still outstanding.
+Against the live store they now measure as: 19 products missing XS, 6
+carrying `2XL` that should read `XXL`, 5 with `4XL`–`6XL` and 2 with
+`3XS`/`2XS` to drop as made-to-measure, 9 missing `XXL` and 5 missing
+`3XL`. Those line up exactly with the doc's per-product table, which is
+the check that it is complete.
+
+Access is a Dev Dashboard app, "Catalogue import", installed on the
+store, with scopes `write_products`, `write_inventory` and
+`read_locations`. It mints a 24-hour token per run from the client id
+and secret in `.env.local`; there is no durable token to keep.
 
 ## What the sources actually are
 
