@@ -6,6 +6,7 @@ import { createPortal } from "react-dom";
 
 import { RegionMenu } from "@/components/layout/region-menu";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
+import { HAIRLINE, navIcon } from "@/components/ui/icons";
 import type { MenuItem } from "@/lib/shopify/types";
 import { cn } from "@/lib/utils";
 
@@ -158,7 +159,12 @@ export function MobileMenu({
         <div className="h-header shrink-0" aria-hidden />
 
         <nav className="flex flex-1 flex-col overflow-y-auto px-6 pt-2">
-          {items.map((item, i) => (
+          {items.map((item, i) => {
+            /* The mark is derived from the link, not the position — the
+               drawer renders the client's Shopify menu, which they can
+               rename and reorder at will. See components/ui/icons.tsx. */
+            const Icon = navIcon(item);
+            return (
             <div
               key={item.id}
               style={{
@@ -178,13 +184,18 @@ export function MobileMenu({
                       setExpanded((e) => (e === item.id ? null : item.id))
                     }
                     aria-expanded={expanded === item.id}
-                    className="flex w-full items-center justify-between py-4 text-left font-serif text-2xl text-ink transition-opacity hover:opacity-60"
+                    className="flex w-full items-center gap-3.5 py-4 text-left font-serif text-2xl text-ink transition-opacity hover:opacity-60"
                   >
+                    <Icon
+                      aria-hidden
+                      strokeWidth={HAIRLINE}
+                      className="h-[18px] w-[18px] shrink-0 text-ink-mute"
+                    />
                     {item.title}
                     <span
                       aria-hidden
                       className={cn(
-                        "ml-4 text-ink transition-transform duration-300",
+                        "ml-auto text-ink transition-transform duration-300",
                         expanded === item.id ? "rotate-45" : "rotate-0",
                       )}
                     >
@@ -201,18 +212,29 @@ export function MobileMenu({
                     {/* The row track animates; the child must be able to
                         collapse to nothing, hence the overflow clip. */}
                     <div className="overflow-hidden">
-                      <div className="flex flex-col pb-3 pl-3">
-                        {item.items.map((child) => (
-                          <Link
-                            key={child.id}
-                            href={child.href}
-                            onClick={onClose}
-                            tabIndex={open && expanded === item.id ? 0 : -1}
-                            className="label py-2.5 font-light text-ink-soft transition-colors hover:text-ink"
-                          >
-                            {child.title}
-                          </Link>
-                        ))}
+                      {/* Indented to sit under the parent's label rather
+                          than its icon, so the column of marks reads as
+                          one list. */}
+                      <div className="flex flex-col pb-3 pl-[1.9rem]">
+                        {item.items.map((child) => {
+                          const ChildIcon = navIcon(child);
+                          return (
+                            <Link
+                              key={child.id}
+                              href={child.href}
+                              onClick={onClose}
+                              tabIndex={open && expanded === item.id ? 0 : -1}
+                              className="label flex items-center gap-3 py-2.5 font-light text-ink-soft transition-colors hover:text-ink"
+                            >
+                              <ChildIcon
+                                aria-hidden
+                                strokeWidth={HAIRLINE}
+                                className="h-3.5 w-3.5 shrink-0 text-ink-mute"
+                              />
+                              {child.title}
+                            </Link>
+                          );
+                        })}
                       </div>
                     </div>
                   </div>
@@ -222,13 +244,19 @@ export function MobileMenu({
                   href={item.href}
                   onClick={onClose}
                   tabIndex={open ? 0 : -1}
-                  className="block border-b border-rule py-4 font-serif text-2xl text-ink transition-opacity hover:opacity-60"
+                  className="flex items-center gap-3.5 border-b border-rule py-4 font-serif text-2xl text-ink transition-opacity hover:opacity-60"
                 >
+                  <Icon
+                    aria-hidden
+                    strokeWidth={HAIRLINE}
+                    className="h-[18px] w-[18px] shrink-0 text-ink-mute"
+                  />
                   {item.title}
                 </Link>
               )}
             </div>
-          ))}
+            );
+          })}
         </nav>
 
         {/* Region and light mode live on the bar from sm up; the phone bar

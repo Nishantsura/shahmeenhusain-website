@@ -2,11 +2,13 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import { Minus, Plus, ShoppingBag, Trash2 } from "lucide-react";
 import { useState } from "react";
 
 import { useCart } from "./cart-provider";
 import { formatMoney } from "@/lib/money";
 import { Button } from "@/components/ui/button";
+import { HAIRLINE } from "@/components/ui/icons";
 import {
   Sheet,
   SheetContent,
@@ -30,6 +32,13 @@ export function CartSheet() {
 
         {lines.length === 0 ? (
           <div className="flex flex-1 flex-col items-center justify-center gap-6 px-6">
+            {/* An empty panel of pure text reads as a loading state. The
+                bag says at a glance which panel this is. */}
+            <ShoppingBag
+              aria-hidden
+              strokeWidth={1}
+              className="h-10 w-10 text-ink-mute"
+            />
             <p className="text-sm text-ink-soft">Your cart is empty</p>
             <Button asChild variant="outline">
               <Link href="/collections" onClick={() => setOpen(false)}>
@@ -100,9 +109,12 @@ export function CartSheet() {
                         aria-label="Decrease quantity"
                         disabled={busy}
                         onClick={() => setQuantity(line.id, line.quantity - 1)}
-                        className="px-2.5 py-1 text-sm text-ink-soft transition-colors hover:text-ink disabled:opacity-40"
+                        className="px-2.5 py-2 text-ink-soft transition-colors hover:text-ink disabled:opacity-40"
                       >
-                        −
+                        {/* Drawn marks rather than − and +: the typographic
+                            ones sit on the font's own baseline and never
+                            quite centre against each other. */}
+                        <Minus aria-hidden strokeWidth={HAIRLINE} className="h-3 w-3" />
                       </button>
                       <span className="min-w-8 text-center text-xs tabular-nums">
                         {line.quantity}
@@ -112,18 +124,23 @@ export function CartSheet() {
                         aria-label="Increase quantity"
                         disabled={busy}
                         onClick={() => setQuantity(line.id, line.quantity + 1)}
-                        className="px-2.5 py-1 text-sm text-ink-soft transition-colors hover:text-ink disabled:opacity-40"
+                        className="px-2.5 py-2 text-ink-soft transition-colors hover:text-ink disabled:opacity-40"
                       >
-                        +
+                        <Plus aria-hidden strokeWidth={HAIRLINE} className="h-3 w-3" />
                       </button>
                     </div>
                     <button
                       type="button"
                       disabled={busy}
                       onClick={() => remove(line.id)}
-                      className="eyebrow underline-offset-4 transition-colors hover:text-ink hover:underline disabled:opacity-40"
+                      className="eyebrow group inline-flex items-center gap-1.5 underline-offset-4 transition-colors hover:text-ink disabled:opacity-40"
                     >
-                      Remove
+                      <Trash2
+                        aria-hidden
+                        strokeWidth={HAIRLINE}
+                        className="h-3.5 w-3.5"
+                      />
+                      <span className="group-hover:underline">Remove</span>
                     </button>
                   </div>
                 </div>

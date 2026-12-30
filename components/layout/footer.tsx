@@ -1,7 +1,10 @@
 "use client";
 
 import Link from "next/link";
+import { Mail, MapPin, Phone } from "lucide-react";
+
 import { BRAND, whatsappUrl } from "@/lib/brand";
+import { HAIRLINE } from "@/components/ui/icons";
 
 /* Policy and brand-info routes don't exist yet (see AGENTS.md "Not wired
    up") — these point at /contact as a holding page until dedicated
@@ -45,6 +48,49 @@ export function Footer() {
             embroidery, drape and restraint &mdash; hand-worked couture for
             the modern trousseau.
           </p>
+
+          {/* The footer named the house but never said where it is or how
+              to reach it, so the address lived only on the contact page.
+              All three strings come from lib/brand.ts — the atelier read
+              "Lucknow" in six files once, and it is in Hyderabad. */}
+          <ul className="mt-6 flex flex-col gap-3">
+            <li className="copy flex items-start gap-3 text-ink-soft">
+              <MapPin
+                aria-hidden
+                strokeWidth={HAIRLINE}
+                className="mt-[3px] h-[15px] w-[15px] shrink-0 text-ink-mute"
+              />
+              <address className="not-italic">
+                {BRAND.address.lines.join(", ")}
+              </address>
+            </li>
+            <li className="copy flex items-center gap-3 text-ink-soft">
+              <Phone
+                aria-hidden
+                strokeWidth={HAIRLINE}
+                className="h-[15px] w-[15px] shrink-0 text-ink-mute"
+              />
+              <a
+                href={`tel:+${BRAND.phoneE164}`}
+                className="transition-colors hover:text-ink"
+              >
+                {BRAND.phoneDisplay}
+              </a>
+            </li>
+            <li className="copy flex items-center gap-3 text-ink-soft">
+              <Mail
+                aria-hidden
+                strokeWidth={HAIRLINE}
+                className="h-[15px] w-[15px] shrink-0 text-ink-mute"
+              />
+              <a
+                href={`mailto:${BRAND.email}`}
+                className="break-all transition-colors hover:text-ink"
+              >
+                {BRAND.email}
+              </a>
+            </li>
+          </ul>
         </div>
 
         <FooterColumn title="Policies" links={POLICIES} />

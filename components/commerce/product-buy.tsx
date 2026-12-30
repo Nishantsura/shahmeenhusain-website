@@ -1,5 +1,6 @@
 "use client";
 
+import { Ruler, Scissors } from "lucide-react";
 import { useMemo, useState } from "react";
 
 import { useCart } from "@/components/commerce/cart-provider";
@@ -13,6 +14,7 @@ import {
   measurementFields,
   type CustomSize,
 } from "@/lib/size-guide";
+import { HAIRLINE } from "@/components/ui/icons";
 import { cn } from "@/lib/utils";
 import type { Product, Variant } from "@/lib/shopify/types";
 
@@ -186,9 +188,17 @@ export function ProductBuy({ product }: { product: Product }) {
                   <button
                     type="button"
                     onClick={() => openGuide("chart")}
-                    className="eyebrow underline-offset-4 transition-colors hover:text-ink hover:underline"
+                    className="eyebrow group inline-flex items-center gap-1.5 underline-offset-4 transition-colors hover:text-ink"
                   >
-                    Size Chart
+                    {/* The one control on the panel that opens something
+                        rather than selecting something — the rule marks it
+                        out of the row of size chips. */}
+                    <Ruler
+                      aria-hidden
+                      strokeWidth={HAIRLINE}
+                      className="h-3.5 w-3.5"
+                    />
+                    <span className="group-hover:underline">Size Chart</span>
                   </button>
                 ) : null}
               </div>
@@ -254,7 +264,14 @@ export function ProductBuy({ product }: { product: Product }) {
               {isSize && custom ? (
                 <div className="mt-3 border border-ink bg-paper-deep px-4 py-3.5">
                   <div className="flex items-baseline justify-between gap-4">
-                    <span className="label text-ink">Made to Measure</span>
+                    <span className="label flex items-center gap-2 text-ink">
+                      <Scissors
+                        aria-hidden
+                        strokeWidth={HAIRLINE}
+                        className="h-3.5 w-3.5 text-ink-soft"
+                      />
+                      Made to Measure
+                    </span>
                     <span className="flex gap-4">
                       <button
                         type="button"
