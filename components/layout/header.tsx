@@ -5,9 +5,10 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
 import { useCart } from "@/components/commerce/cart-provider";
-import { MobileMenu } from "@/components/layout/mobile-menu";
+import { MenuToggle, MobileMenu } from "@/components/layout/mobile-menu";
 import { RegionMenu } from "@/components/layout/region-menu";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
+import { Wordmark } from "@/components/layout/wordmark";
 import type { MenuItem } from "@/lib/shopify/types";
 import { cn } from "@/lib/utils";
 
@@ -54,14 +55,14 @@ const RIGHT_LINKS: MenuItem[] = [
 ];
 
 /**
- * Header, laid out nav-left / logo-center / icons-right.
+ * Header — nav-left / logo-centre / icons-right on desktop, wordmark-left
+ * / hamburger-right on anything narrower than xl.
  *
- * On the homepage it floats *over* the full-bleed video hero: transparent
- * with white marks by default, resolving to a solid white bar the moment
- * the pointer enters it or the page scrolls off the hero — the reference's
- * exact behaviour. Every other route has no hero to sit over, so the bar
- * is solid from the first paint and a spacer holds the layout down under
- * the fixed element.
+ * The bar is SOLID on every route, including the homepage, from the first
+ * paint. It used to float transparent over the hero video with white
+ * marks, which read as "no navbar" for as long as the viewer sat at the
+ * top of a pale frame. The only thing that takes it off screen now is
+ * scrolling *down*; scrolling back up brings it straight in.
  */
 export function Header({ menu }: { menu?: MenuItem[] | null }) {
   // Shopify's `header` menu when it exists, the design fallback otherwise.
@@ -69,52 +70,71 @@ export function Header({ menu }: { menu?: MenuItem[] | null }) {
   const pathname = usePathname();
   const { cart, setOpen } = useCart();
 
+  // The homepage hero runs full-bleed up behind the bar, so it gets no
+  // spacer; every other route is pushed down under the fixed element.
   const overlay = pathname === "/";
-  const [hovered, setHovered] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
   const [openId, setOpenId] = useState<string | null>(null);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [hidden, setHidden] = useState(false);
 
-  // Off the hero, the transparent bar has to become solid or its white
-  // marks vanish against the page. Cheap scroll flag, threshold well
-  // inside the hero so the swap never flickers at rest.
+  /* Hide on the way down, reveal on the way up. The threshold keeps the
+     bar put through the first screenful, and the direction is read off a
+     ref rather than state so the listener never re-subscribes. Lenis
+     drives native scroll, so a plain scroll listener is enough. */
+  const lastY = useRef(0);
   useEffect(() => {
-    if (!overlay) return;
-    const onScroll = () => setScrolled(window.scrollY > 24);
-    onScroll();
+    lastY.current = window.scrollY;
+    const onScroll = () => {
+      const y = window.scrollY;
+      const dy = y - lastY.current;
+      // Ignore sub-pixel jitter and rubber-band overscroll.
+      if (Math.abs(dy) > 4) {
+        setHidden(dy > 0 && y > 140);
+        lastY.current = y;
+      }
+    };
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
-  }, [overlay]);
+  }, []);
 
-  /* A dropdown left open across a navigation would hang over the new
-     page. Adjusting during render rather than in an effect: this is the
-     sanctioned way to reset state when a prop changes. */
+  /* Close the drawer when the desktop nav takes over, or the page would
+     keep a panel open that no longer has a trigger. The drawer starts
+     closed, so only the crossing matters — no initial sync. */
+  useEffect(() => {
+    const mq = window.matchMedia("(min-width: 1280px)");
+    const sync = () => {
+      if (mq.matches) setMenuOpen(false);
+    };
+    mq.addEventListener("change", sync);
+    return () => mq.removeEventListener("change", sync);
+  }, []);
+
+  /* A dropdown or drawer left open across a navigation would hang over
+     the new page. Adjusting during render rather than in an effect: this
+     is the sanctioned way to reset state when a prop changes. */
   const [lastPath, setLastPath] = useState(pathname);
   if (lastPath !== pathname) {
     setLastPath(pathname);
     setOpenId(null);
+    setMenuOpen(false);
   }
 
-  const solid = !overlay || hovered || scrolled;
   const count = cart?.totalQuantity ?? 0;
 
   return (
     <>
       <header
         className={cn(
-          "fixed inset-x-0 top-0 z-[1000] h-header transition-colors duration-300",
-          solid
-            ? "border-b border-rule bg-paper text-ink"
-            : "border-b border-transparent bg-transparent text-white",
+          "fixed inset-x-0 top-0 h-header border-b border-rule bg-paper text-ink",
+          "transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]",
+          hidden ? "-translate-y-full" : "translate-y-0",
+          // Above the drawer while it is open, so the hamburger that
+          // folds into a cross stays on top of the panel and live.
+          menuOpen ? "z-[2600]" : "z-[1000]",
         )}
-        onMouseEnter={() => setHovered(true)}
-        onMouseLeave={() => {
-          setHovered(false);
-          setOpenId(null);
-        }}
+        onMouseLeave={() => setOpenId(null)}
       >
         <div className="gutter relative flex h-full items-center">
-          {/* Logo absolutely centred so the nav's width can never shove it
-              off-centre; nav sits left, icons are pushed right with ml-auto. */}
           <nav className="hidden h-full items-center gap-[clamp(0.6rem,1.1vw,1rem)] xl:flex">
             {nav.map((item) => (
               <NavItem
@@ -126,12 +146,15 @@ export function Header({ menu }: { menu?: MenuItem[] | null }) {
             ))}
           </nav>
 
+          {/* Centred at xl so the nav's width can never shove it
+              off-centre; below that it anchors to the left edge, opposite
+              the menu trigger — the phone layout the client asked for. */}
           <Link
             href="/"
-            className="absolute left-1/2 top-1/2 flex -translate-x-1/2 -translate-y-1/2 items-center"
+            className="flex items-center xl:absolute xl:left-1/2 xl:top-1/2 xl:-translate-x-1/2 xl:-translate-y-1/2"
             aria-label="Shahmeen Husain — home"
           >
-            <Wordmark />
+            <Wordmark className="h-[15px] w-[132px] sm:h-[17px] sm:w-[150px]" />
           </Link>
 
           <div className="ml-auto flex items-center gap-4 sm:gap-5">
@@ -179,52 +202,36 @@ export function Header({ menu }: { menu?: MenuItem[] | null }) {
               <IconBag />
               {count > 0 ? (
                 <span className="absolute -right-2 -top-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-current px-1 font-body text-[10px] font-medium tabular-nums">
-                  <span className={solid ? "text-paper" : "text-black"}>{count}</span>
+                  <span className="text-paper">{count}</span>
                 </span>
               ) : null}
             </button>
 
-            {/* Everything reachable on a phone: left product nav plus the
-                right-hand brand links, which are desktop-only up here. */}
-            <MobileMenu items={[...nav, ...RIGHT_LINKS]} />
+            <MenuToggle
+              open={menuOpen}
+              onClick={() => {
+                // A bar that had slid away would take the cross with it.
+                setHidden(false);
+                setMenuOpen((o) => !o);
+              }}
+              className="xl:hidden"
+            />
           </div>
         </div>
       </header>
+
+      {/* Everything reachable on a phone: left product nav plus the
+          right-hand brand links, which are desktop-only up on the bar. */}
+      <MobileMenu
+        items={[...nav, ...RIGHT_LINKS]}
+        open={menuOpen}
+        onClose={() => setMenuOpen(false)}
+      />
 
       {/* Off the hero the header is fixed and out of flow, so a spacer
           holds the page down under it. The homepage wants the hero to run
           up behind the transparent bar, so it gets none. */}
       {overlay ? null : <div className="h-header" aria-hidden />}
-    </>
-  );
-}
-
-/**
- * The wordmark, painted rather than drawn.
- *
- * The Shopify asset is flat black on transparent, so masking it and
- * filling with `currentColor` lets one file serve any bar colour — an
- * <img> would be locked to black and would need a second export the
- * moment the header changes.
- */
-function Wordmark() {
-  return (
-    <>
-      <span
-        aria-hidden
-        className="block h-[15px] w-[132px] bg-current sm:h-[17px] sm:w-[150px]"
-        style={{
-          WebkitMaskImage: "url(/logo-wordmark.png)",
-          maskImage: "url(/logo-wordmark.png)",
-          WebkitMaskSize: "contain",
-          maskSize: "contain",
-          WebkitMaskRepeat: "no-repeat",
-          maskRepeat: "no-repeat",
-          WebkitMaskPosition: "center",
-          maskPosition: "center",
-        }}
-      />
-      <span className="sr-only">Shahmeen Husain</span>
     </>
   );
 }
