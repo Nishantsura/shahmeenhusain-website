@@ -84,13 +84,18 @@ export function CollectionGrid({ products }: { products: Product[] }) {
             No products found in this collection.
           </p>
         ) : (
-          <div className="grid grid-cols-2 gap-x-6 gap-y-14 lg:grid-cols-4">
+          <div className="grid-peek grid grid-cols-1 gap-x-6 gap-y-10 sm:grid-cols-2 sm:gap-y-14 lg:grid-cols-4">
             {shown.map((p, i) => (
-              <Reveal key={p.id} delay={(i % 4) * 0.08}>
+              /* amount 0, not the default 0.15: on a phone the card is
+                 88% of the viewport, so the sliver of the next one that
+                 is meant to say "keep scrolling" can never be 15% of
+                 itself — it would sit there as a blank white band and
+                 read as the end of the list. */
+              <Reveal key={p.id} delay={(i % 4) * 0.08} amount={0}>
                 <ProductCard
                   product={p}
                   priority={i < 4}
-                  sizes="(max-width: 768px) 50vw, 25vw"
+                  sizes="(max-width: 639px) 100vw, (max-width: 1024px) 50vw, 25vw"
                 />
               </Reveal>
             ))}

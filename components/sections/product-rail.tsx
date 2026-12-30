@@ -34,12 +34,12 @@ export function ProductRail({
         </Link>
       </div>
 
-      <div className="container-edge grid grid-cols-2 gap-x-5 gap-y-10 sm:grid-cols-3 lg:grid-cols-4">
+      <div className="grid-peek container-edge grid grid-cols-1 gap-x-5 gap-y-10 sm:grid-cols-3 lg:grid-cols-4">
         {products.slice(0, 8).map((product) => (
           <ProductCard
             key={product.id}
             product={product}
-            sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
+            sizes="(max-width: 639px) 100vw, (max-width: 1024px) 33vw, 25vw"
           />
         ))}
       </div>

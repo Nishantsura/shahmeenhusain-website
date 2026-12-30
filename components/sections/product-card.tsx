@@ -35,7 +35,14 @@ export function ProductCard({
 
   return (
     <div className="group relative">
-      <Link href={`/products/${product.handle}`} className="relative block aspect-[2/3] overflow-hidden bg-paper-deep">
+      {/* data-card-media is the hook the one-per-row phone grids size
+          against — see "ONE CARD PER ROW ON A PHONE" in globals.css. It
+          does nothing in a grid that has not opted in with .grid-peek. */}
+      <Link
+        href={`/products/${product.handle}`}
+        data-card-media
+        className="relative block aspect-[2/3] overflow-hidden bg-paper-deep"
+      >
         {images.length ? (
           images.map((image, i) => (
             <Image

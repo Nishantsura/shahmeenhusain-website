@@ -311,6 +311,42 @@
     }
   }
 
+  /* ================================================================
+     ONE CARD PER ROW ON A PHONE
+
+     Two-up on a 375px screen gives each garment about 150px of width,
+     which is not enough to read zardozi, dabka or a chikankari ground —
+     the embroidery is the product, and at that size it is texture.
+
+     So below sm the product grids run one card per row, and the card is
+     sized off the viewport rather than its own aspect ratio: the whole
+     pitch (media + caption + row gap) comes to 88% of the space under
+     the header, which leaves the top 12% of the next card showing. That
+     sliver is the scroll cue. Without it a card that fills the screen
+     reads as the end of the page.
+
+     Driving it from the height, not an aspect ratio, is what keeps the
+     cue honest on every phone: the peek is a share of the viewport, so
+     it is the same on a 375x812 and a 390x844. The image is then a
+     little taller than its 2:3 source and object-cover trims the sides
+     by a few per cent, which costs margin, not garment.
+
+     svh, not vh: with dvh the card would resize as the mobile browser
+     bar hides and the grid would reflow mid-scroll.
+     ================================================================ */
+  @media (max-width: 639px) {
+    /* Caption (~3.125rem) plus the 2.5rem row gap every opted-in grid
+       sets on this breakpoint, taken off the media so the pitch, not
+       the picture, is what lands on 88%. The gap stays a Tailwind
+       utility on the grid itself — a utility sits in a later layer than
+       this one and would win anyway, so declaring it here would only
+       look like it worked. */
+    .grid-peek [data-card-media] {
+      aspect-ratio: auto;
+      height: calc(0.88 * (100svh - var(--spacing-header)) - 5.625rem);
+    }
+  }
+
   /* The reference does not use a centred container: every section runs
      the full width and is inset by one flat gutter. That edge-to-edge
      measure is why the layout reads as editorial rather than as a page. */
