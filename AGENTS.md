@@ -60,6 +60,12 @@ Headless Shopify storefront on Next.js (App Router) + Tailwind v4 + shadcn/ui.
 ## Not wired up
 Search, the contact form and the newsletter are all cosmetic — they were
 in the previous site too. Each needs a real backend before launch.
-`components/sections/testimonials.tsx` also carries placeholder quotes —
-no client has supplied real testimonial copy yet; swap it in before
-launch.
+
+`components/sections/testimonials.tsx` now carries the house's real
+Google reviews, read off the Banjara Hills listing on 30 Dec 2026 and
+held as static copy at the client's request — no Places API, nothing
+fetched at runtime. The quotes are contiguous verbatim excerpts of real
+people's reviews: trim them at a sentence boundary if they must be
+shorter, never reword, splice or invent one. The 4.9 / 35 figure beside
+the heading is a snapshot of the same reading; re-check it against the
+listing when you next touch that file.
