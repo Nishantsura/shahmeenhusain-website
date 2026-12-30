@@ -76,10 +76,15 @@ rather than printed on a live product page.
   "dispatched in 2–3 weeks" from `lib/brand.ts` while the Noor products now
   read "Delivery time: 3-4 weeks" from the sheet.
 - The 8 unpublished folders need a name, price, description and size run.
-- Drive holds more photographs than the site for several keepers (SH-065:
-  11 against 6, SH-069: 9 against 6, SH-076: 8 against 6). The live photos
-  are the same outfits from the old CDN; swapping in the client's own set is
-  a separate pass.
+- ~~Drive holds more photographs than the site for several keepers.~~ Done,
+  by `scripts/swap-drive-photos.py`: the 19 keepers whose folder held more
+  frames than the old product page now carry the client's own set, 249
+  images across the catalogue, all on Shopify's CDN. The folders are camera
+  sequence numbers and carry no view in the name, so the lead frame was
+  picked off a contact sheet of each folder and is recorded in that script's
+  `FRONT` map; alt text is "<product name>, front view" and then "view N".
+  The 19 other keepers still use the old product page's photographs, which
+  are the same outfits — those folders simply hold no more than the site had.
 - `needs-info` is on 29 products. The missing rows are components, length,
   can-can, made to measure, delivery time and shade-card customisation.
 - Compare-at prices, XS measurements, and the two renamed handles' redirects
