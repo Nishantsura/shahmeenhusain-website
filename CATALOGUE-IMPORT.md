@@ -1,5 +1,96 @@
 # Catalogue import
 
+## 30 Dec 2026 — the catalogue is the Drive folders now
+
+The client's instruction: the previous website's products are out, and the
+catalogue is the 46 **SH - Pictures** Drive folders, because those are the
+pieces the atelier can actually make. A folder that also exists on the old
+site keeps the old site's copy and price; the rest is the Dec 30 sheet.
+
+| | Before | After |
+|---|---|---|
+| Active products | 63 | **38** |
+| Archived | 0 | 25 |
+| Drafts | 46 | 8 |
+
+**The sheet is not a catalogue either.** `11S2HIJF…` has two tabs, *Noor*
+and *ANVI X KAVYA*, and covers nine codes: SH-091 to SH-099. The other 37
+folders have no row in it, so their copy comes from the old site, which is
+what the brief says to do with an overlap.
+
+The join is the Dec 16 doc's **Photo folders** table, which matches 37 codes
+to outfit names by eye. Eight of the nine sheet prices match the store to the
+rupee — ₹34,900, ₹29,900, ₹42,278, ₹34,858 — which is the check that the
+table is right. The exception is SH-094, below.
+
+Product types are no longer inherited from the old store, which typed the
+same garment four ways. They are derived from the title, so the catalogue
+agrees with itself:
+
+| Type | Products |
+|---|---|
+| Lehengas | 23 |
+| Dresses | 5 |
+| Co-ords | 4 |
+| Sharara Set | 3 |
+| Gowns | 2 |
+| Anarkali | 1 |
+
+The nine sheet products carry the sheet's rows — fabric, colour, embroidery,
+components, length, can-can, made to measure, delivery time, shade-card
+customisation — written as `Label: value` paragraphs, which is the shape
+`lib/product-copy.ts` already renders as a spec list. Where the old site had
+a written sentence and the sheet only a shorthand line, the sentence stays.
+
+The other 29 have no source for the last five rows and are tagged
+`needs-info`; the gap is named per product in `scripts/data/catalogue-review.csv`
+rather than printed on a live product page.
+
+### Judgement calls, for the record
+
+- **SH-094.** The Dec 16 doc called it a reshoot of SH-093 and said not to
+  list it. The sheet gives it its own row, its own name — one the store
+  already carries — and **₹24,900 against the store's ₹29,900**. Mapped to
+  that product and kept; the price is left alone, because it is the one
+  mapping the price check does not confirm.
+- **The eight folders with no product.** SH-032, 040, 051, 059, 062, 063,
+  064 were "not being listed" and SH-100 "the same outfit as SH-093". The
+  client has since asked for every folder to appear, so they carry their
+  photographs and a stated gap — but they are ₹0 with one unnamed variant
+  and no size run, so they stay **unpublished** until a name and a price
+  arrive. Publishing them as they are would make them orderable for nothing.
+- **"QTY — 50"** is identical on all nine sheet rows, so it reads as notional
+  capacity, not stock. Inventory tracking is still off: the house makes to
+  order, and tracking at 50 would eventually show pieces as sold out.
+- **Seven keepers were sold out** on the old store. Since the premise is that
+  the Drive pieces are the doable ones, their inventory policy is now
+  `CONTINUE`. Nothing in the catalogue is unavailable.
+
+### Still open after this pass
+
+- **Sarees is empty** and still in the nav. The only saree was archived, and
+  an empty collection falls through to Shop All, so `/collections/sarees`
+  shows the whole catalogue under a Sarees heading. Take it out of the
+  header, or add a saree.
+- **Delivery time contradicts itself on one page**: the buy panel reads
+  "dispatched in 2–3 weeks" from `lib/brand.ts` while the Noor products now
+  read "Delivery time: 3-4 weeks" from the sheet.
+- The 8 unpublished folders need a name, price, description and size run.
+- Drive holds more photographs than the site for several keepers (SH-065:
+  11 against 6, SH-069: 9 against 6, SH-076: 8 against 6). The live photos
+  are the same outfits from the old CDN; swapping in the client's own set is
+  a separate pass.
+- `needs-info` is on 29 products. The missing rows are components, length,
+  can-can, made to measure, delivery time and shade-card customisation.
+- Compare-at prices, XS measurements, and the two renamed handles' redirects
+  are all still open from the earlier pass, below.
+
+Scripts: `reconcile-drive-catalogue.py` (reads the store, writes the plan),
+`apply-drive-catalogue.py` (applies it), both idempotent, and
+`fill-collections.py`, which now also removes products that have left the
+catalogue. Sources are kept in `scripts/data/`.
+
+
 Both source catalogues are now in the new store (`iz3xtm-5x`). Written
 29 Dec 2026 against the old store and the client's Dec 16 doc, and run
 the same night.

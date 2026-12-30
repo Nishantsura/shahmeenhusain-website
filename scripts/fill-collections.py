@@ -42,13 +42,13 @@ def either(*fns):
 # handle -> what belongs in it. Order is the nav's order.
 RULES = {
     "women":           lambda p: True,          # the whole house is womenswear
-    "lehengas":        either(types("Lehengas", "Lehenga"), titled("lehenga")),
+    "lehengas":        either(types("Lehengas"), titled("lehenga")),
     "shararas":        either(types("Sharara Set"), titled("sharara")),
     "anarkalis":       either(types("Anarkali"), titled("anarkali")),
     "dresses":         either(types("Dresses"), titled("dress")),
     "co-ords":         either(types("Co-ords"), titled("palazzo", "crop top", "top &")),
-    "gowns":           either(types("Gown"), titled("gown")),
-    "sarees":          either(types("Saree"), titled("saree")),
+    "gowns":           either(types("Gowns"), titled("gown")),
+    "sarees":          either(types("Sarees"), titled("saree")),
     # Tag as well as title: a piece can be chikankari without
     # saying so in its name, and ten of them are.
     "chikankari-edit": lambda p: ("chikankari" in p["title"].lower()
@@ -114,6 +114,10 @@ M_ADD = """
 mutation($id:ID!,$ids:[ID!]!){ collectionAddProducts(id:$id, productIds:$ids){
   userErrors{field message} } }"""
 
+M_REMOVE = """
+mutation($id:ID!,$ids:[ID!]!){ collectionRemoveProducts(id:$id, productIds:$ids){
+  job{id} userErrors{field message} } }"""
+
 
 def page(query, key):
     out, c = [], None
@@ -148,6 +152,18 @@ def main():
         want = [p for p in prods if rule(p)]
         already = {n["id"] for n in c["products"]["nodes"]}
         add = [p["id"] for p in want if p["id"] not in already]
+        # Archiving a product takes it off the storefront but leaves it a
+        # member here, so the admin's counts keep claiming pieces the house
+        # has withdrawn. Anything no longer in the active catalogue comes out.
+        stale = sorted(already - {p["id"] for p in prods})
+        if stale:
+            print(f"  {tag}drop  {handle:<18} -{len(stale):>3}  (no longer in the catalogue)")
+            if not a.dry_run:
+                for i in range(0, len(stale), 100):
+                    d = gql(M_REMOVE, {"id": c["id"], "ids": stale[i:i + 100]})
+                    errs = d["collectionRemoveProducts"]["userErrors"]
+                    if errs:
+                        sys.exit(f"{handle}: " + json.dumps(errs)[:300])
         if not add:
             print(f"  -- {handle:<18} {len(want):>3} already there")
             continue
